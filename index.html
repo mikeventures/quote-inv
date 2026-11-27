@@ -115,7 +115,7 @@ button{ font:inherit; cursor:pointer; }
 
 /* Items */
 .items{ margin-top:2mm; }
-.irow{ display:grid; grid-template-columns:9mm 1fr 16mm 26mm 28mm; gap:0 8px; align-items:start; padding:9px 10px; border-radius:8px; break-inside:avoid; page-break-inside:avoid; position:relative; }
+.irow{ display:grid; grid-template-columns:9mm 1fr 16mm 26mm 28mm; gap:0 8px; align-items:start; padding:9px 10px; border-radius:8px; position:relative; }
 .ihead{ font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; padding:9px 10px; background:var(--tint); color:var(--ink); }
 .ihead div, .irow .num{ text-align:right; }
 .ihead div:nth-child(1), .ihead div:nth-child(2){ text-align:left; }
@@ -126,12 +126,50 @@ button{ font:inherit; cursor:pointer; }
 .irow input.cell{ width:100%; font:inherit; color:inherit; border:0; background:transparent; text-align:right; padding:0; outline:none; border-radius:4px; }
 .irow input.cell:hover, .irow input.cell:focus{ background:rgba(255,214,120,.22); }
 .irow input.cell.auto{ color:inherit; }
-.photos{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-.photo{ position:relative; width:var(--pw,46mm); border-radius:6px; overflow:hidden; }
-.photo img{ width:100%; display:block; }
-.photo .p-rm, .photo .p-size{ position:absolute; top:4px; border:0; border-radius:999px; background:rgba(0,0,0,.6); color:#fff; font-size:11px; padding:3px 8px; }
-.photo .p-rm{ right:4px; }
-.photo .p-size{ left:4px; }
+/* Photos: pan (drag), zoom slider, corner resize, markup — same behaviour as the RENOHAUS builder */
+.photos{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.photo-thumb{ position:relative; border-radius:8px; flex:0 0 auto; max-width:100%; break-inside:avoid; page-break-inside:avoid; }
+.photo-inner{ position:relative; width:100%; height:100%; overflow:hidden; border-radius:8px; background:#F7F5F2; }
+.photo-inner img{ position:absolute; top:50%; left:50%; width:100%; height:100%; object-fit:contain; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; touch-action:none; }
+.photo-inner img:active{ cursor:grabbing; }
+.photo-thumb .rm-photo{ position:absolute; top:4px; right:4px; width:26px; height:26px; border-radius:50%; border:0; background:rgba(20,20,20,.72); color:#fff; font-size:15px; line-height:26px; text-align:center; padding:0; z-index:5; }
+.photo-bottom-bar{ position:absolute; left:4px; right:28px; bottom:4px; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap; }
+.photo-thumb .draw-btn{ border:0; font-size:11.5px; font-weight:600; padding:6px 10px; background:rgba(20,20,20,.72); color:#fff; border-radius:999px; }
+.photo-thumb .draw-btn:hover{ background:var(--accent); }
+.zoom-overlay{ background:rgba(20,20,20,.72); border-radius:999px; padding:3px 6px; display:flex; align-items:center; gap:3px; }
+.zoom-overlay input[type=range]{ width:60px; height:22px; accent-color:#fff; }
+.zoom-btn{ border:0; width:24px; height:24px; padding:0; font-size:16px; font-weight:700; background:rgba(255,255,255,.16); color:#fff; border-radius:50%; line-height:1; }
+.resize-handle{ position:absolute; right:0; bottom:0; width:22px; height:22px; z-index:6; cursor:nwse-resize; background:linear-gradient(135deg, transparent 50%, var(--accent) 50%); border-bottom-right-radius:8px; touch-action:none; }
+
+/* Markup modal */
+.modal-overlay{ position:fixed; inset:0; background:rgba(14,12,10,.86); z-index:100; display:none; align-items:center; justify-content:center; padding:12px; }
+.modal-overlay.open{ display:flex; }
+.annot-modal{ --hl:#E8A04C; background:#1E1C1A; border-radius:14px; width:100%; max-width:980px; max-height:96vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.6); color:#F4F1EA; }
+.annot-modal button{ border:0; border-radius:999px; font-weight:600; }
+.annot-head{ display:flex; align-items:center; gap:10px; padding:12px 16px; font-size:14px; font-weight:700; }
+.annot-head .hint{ margin-left:auto; font-weight:400; color:#9A948C; font-size:12px; }
+.annot-body{ flex:1; overflow:auto; display:flex; align-items:center; justify-content:center; background:#121110; padding:10px; min-height:0; }
+.annot-body canvas{ touch-action:none; max-width:100%; max-height:60vh; cursor:crosshair; background:#000; }
+.annot-toolbar{ display:flex; align-items:center; gap:12px; padding:10px 14px; flex-wrap:wrap; row-gap:10px; }
+.mode-toggle{ display:flex; gap:6px; flex-wrap:wrap; }
+.mode-btn{ background:#2E2B28; color:#D4CFC8; padding:8px 12px; font-size:12.5px; }
+.mode-btn.selected{ background:var(--hl); color:#1A1A1A; }
+.cswatches{ display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+.cswatch{ width:26px; height:26px; border-radius:50% !important; border:2px solid rgba(255,255,255,.25) !important; padding:0; cursor:pointer; display:inline-block; }
+.cswatch.selected{ border-color:#fff !important; box-shadow:0 0 0 2px var(--hl); }
+.spectrum-swatch{ position:relative; overflow:hidden; background:conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.spectrum-swatch input[type=color]{ position:absolute; inset:-6px; opacity:0; cursor:pointer; border:none; padding:0; width:200%; height:200%; }
+.width-row{ display:flex; align-items:center; gap:8px; color:#D4CFC8; font-size:12px; }
+.width-row input[type=range]{ width:90px; height:18px; }
+.annot-toolbar .spacer{ flex:1; }
+.icon-btn{ background:#2E2B28; color:#EEE9E2; padding:9px 13px; font-size:12.5px; }
+.icon-btn:disabled{ opacity:.35; cursor:default; }
+.hl-btn{ background:var(--hl); color:#1A1A1A; padding:9px 15px; font-size:12.5px; }
+.text-panel{ display:none; width:100%; gap:10px; align-items:flex-start; flex-wrap:wrap; padding:10px 14px; background:#262320; }
+.text-panel.open{ display:flex; }
+.text-panel textarea{ flex:1 1 220px; min-width:180px; min-height:56px; resize:vertical; background:#121110; color:#F4F1EA; border:0; border-radius:8px; padding:8px 10px; font:inherit; font-size:16px; }
+.text-panel .text-controls{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+@media (max-width:700px){ .resize-handle{ width:34px; height:34px; } .photo-bottom-bar{ right:40px; } .annot-toolbar{ justify-content:center; } }
 .row-tools{ grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; opacity:.0; transition:opacity .15s; }
 .irow:hover .row-tools, .irow:focus-within .row-tools{ opacity:1; }
 .row-tools button{ border:0; background:#EFEAE3; color:#5D564D; border-radius:999px; font-size:11.5px; padding:4px 10px; }
@@ -261,7 +299,8 @@ button{ font:inherit; cursor:pointer; }
 @page{ size:A4 portrait; margin:10mm; }
 @media print{
   html, body{ background:#fff !important; }
-  .no-print, .appbar, .hint, .row-tools, .add-row, .renum, .logo-rm, .sec-x, .restore-bar, .p-rm, .p-size{ display:none !important; }
+  .no-print, .appbar, .hint, .row-tools, .add-row, .renum, .logo-rm, .sec-x, .restore-bar, .rm-photo, .photo-bottom-bar, .resize-handle, .modal-overlay{ display:none !important; }
+  .photo-inner{ background:transparent; }
   .paper-wrap{ padding:0; }
   .paper{ box-shadow:none !important; border-radius:0; max-width:none; width:auto; margin:0; padding:0; font-size:11.5px; }
   .paper.t-sage{ padding-top:0; }
@@ -399,7 +438,41 @@ button{ font:inherit; cursor:pointer; }
     <div class="thanks" data-sec="thanks"><span contenteditable="true" data-f="thanks" data-ph="Closing line"></span><button class="sec-x" title="Remove this line">✕</button></div>
     <div class="restore-bar" id="restoreBar"></div>
   </article>
-  <p class="hint">Tap any text to edit it, delete what you don't need, and pick one of the 4 designs at the top. Empty fields are left out of the PDF. On "Save as PDF", choose <b>Save as PDF</b> as the printer.</p>
+  <p class="hint">Photos: drag to move, use the slider to zoom, drag the corner to resize, and tap ✎ Draw to mark up. Tap any text to edit it, delete what you don't need, and pick one of the 4 designs at the top. Empty fields are left out of the PDF. On "Save as PDF", choose <b>Save as PDF</b> as the printer.</p>
+</div>
+
+<!-- Photo markup modal (same tools as the RENOHAUS builder) -->
+<div class="modal-overlay no-print" id="modalOverlay">
+  <div class="annot-modal" role="dialog" aria-label="Mark up photo">
+    <div class="annot-head">Mark up photo<span class="hint">Straight line: drag A to B · Text: tap "+ Add text"</span></div>
+    <div class="annot-body"><canvas id="annotCanvas"></canvas></div>
+    <div class="annot-toolbar">
+      <div class="mode-toggle">
+        <button class="mode-btn selected" id="freehandModeBtn">✎ Freehand</button>
+        <button class="mode-btn" id="lineModeBtn">📏 Straight line</button>
+        <button class="mode-btn" id="arrowModeBtn">➤ Arrow</button>
+        <button class="mode-btn" id="textModeBtn">Aa Text</button>
+      </div>
+      <div class="cswatches" id="cswatches"></div>
+      <div class="width-row" id="lineWidthRow"><span>Line</span><input type="range" id="widthRange" min="2" max="40" value="6"></div>
+      <button class="hl-btn" id="placeArrowBtn" style="display:none">+ Add arrow</button>
+      <button class="icon-btn" id="undoBtn">↺ Undo</button>
+      <button class="icon-btn" id="redoBtn">↻ Redo</button>
+      <button class="icon-btn" id="clearBtn">Clear all</button>
+      <button class="icon-btn" id="deleteSelectedBtn" style="display:none">Delete selected</button>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="cancelAnnotBtn">Cancel</button>
+      <button class="hl-btn" id="saveAnnotBtn">Save markup</button>
+    </div>
+    <div class="text-panel" id="textPanel">
+      <textarea id="textInput" placeholder="Type your text…"></textarea>
+      <div class="text-controls">
+        <button class="icon-btn" id="styleCycleBtn">Style: Solid box</button>
+        <div class="width-row"><span>Size</span><input type="range" id="fontSizeRange" min="16" max="96" value="36"></div>
+        <button class="hl-btn" id="placeTextBtn">+ Add text</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
@@ -620,7 +693,7 @@ function renderItems(){
       if(a === 'photo'){ pendingPhotoItem = it; $('#photoInput').value = ''; $('#photoInput').click(); return; }
       if(a === 'up' && ix > 0){ doc.items.splice(ix, 1); doc.items.splice(ix - 1, 0, it); }
       if(a === 'down' && ix < doc.items.length - 1){ doc.items.splice(ix, 1); doc.items.splice(ix + 1, 0, it); }
-      if(a === 'dup'){ const c = JSON.parse(JSON.stringify(it)); c.id = uid('it'); c.photos.forEach(p => p.id = uid('ph')); doc.items.splice(ix + 1, 0, c); }
+      if(a === 'dup'){ const c = cloneClean(it); c.id = uid('it'); c.photos.forEach(p => p.id = uid('ph')); doc.items.splice(ix + 1, 0, c); }
       if(a === 'rm'){ if(!confirm('Remove this item?')) return; doc.items.splice(ix, 1); }
       renderItems(); updateTotal(); scheduleSave();
     });
@@ -636,20 +709,686 @@ function amountText(it){
 function itemValue(it){ const n = parseNum(amountText(it)); return isFinite(n) ? n : 0; }
 function updateTotal(){ $('#grandTotal').textContent = money(doc.items.reduce((s, it) => s + itemValue(it), 0)); }
 
-/* Photos (optional, per item) */
-let pendingPhotoItem = null;
+/* ============ Photos: pan, zoom, resize and markup (ported from the RENOHAUS builder) ============ */
+const DEFAULT_W = 300, DEFAULT_H = 300;          // on-screen frame size in px
+const MIN_W = 100, MIN_H = 100, MAX_W = 700, MAX_H = 700;
+const MAX_DIM = 1400;                              // longest side of the stored photo
+const TARGET_B64_LEN = 550 * 1024, MIN_QUALITY = 0.5, MIN_DIM_FLOOR = 700;
+
+// Image elements are runtime-only; never stored or copied.
+function cleanReplacer(k, v){ return (k === 'imgEl' || k === '_box') ? undefined : v; }
+function cloneClean(o){ return JSON.parse(JSON.stringify(o, cleanReplacer)); }
+
+function normalizePhoto(p){
+  if(p.src && !p.original){ p.original = p.src; delete p.src; if(p.w && p.w < 200){ p.w = 0; } }  // early test format
+  p.marks = p.marks || [];
+  p.dispW = p.dispW || DEFAULT_W; p.dispH = p.dispH || DEFAULT_H;
+  p.zoom = p.zoom || 1; p.panX = p.panX || 0; p.panY = p.panY || 0;
+  return p;
+}
+// Makes sure photo.imgEl is loaded; calls back once when ready (immediately if already).
+function ensureImg(photo, cb){
+  if(photo.imgEl && photo.imgEl.complete && photo.imgEl.naturalWidth){ cb(); return; }
+  if(!photo.original){ cb(); return; }
+  const img = photo.imgEl || new Image();
+  photo.imgEl = img;
+  img.addEventListener('load', () => { if(!photo.w || !photo.h){ photo.w = img.naturalWidth; photo.h = img.naturalHeight; } cb(); }, { once:true });
+  img.addEventListener('error', () => cb(), { once:true });
+  if(!img.src) img.src = photo.original;
+}
+
+function applyImgTransform(img, photo){
+  img.style.transform = 'translate(-50%, -50%) translate(' + photo.panX + 'px, ' + photo.panY + 'px) scale(' + photo.zoom + ')';
+}
+function setupPan(img, photo){
+  let dragging = false, startX = 0, startY = 0, startPanX = 0, startPanY = 0;
+  img.addEventListener('pointerdown', e => {
+    dragging = true; img.setPointerCapture(e.pointerId);
+    startX = e.clientX; startY = e.clientY; startPanX = photo.panX; startPanY = photo.panY;
+  });
+  img.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    const maxOffset = Math.max(photo.dispW, photo.dispH) * photo.zoom;
+    photo.panX = Math.max(-maxOffset, Math.min(maxOffset, startPanX + e.clientX - startX));
+    photo.panY = Math.max(-maxOffset, Math.min(maxOffset, startPanY + e.clientY - startY));
+    applyImgTransform(img, photo);
+  });
+  function stop(){ if(dragging){ dragging = false; scheduleSave(); } }
+  img.addEventListener('pointerup', stop); img.addEventListener('pointerleave', stop); img.addEventListener('pointercancel', stop);
+}
+function setupResize(handle, thumb, photo, onResize){
+  let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0;
+  handle.addEventListener('pointerdown', e => {
+    e.stopPropagation(); resizing = true; handle.setPointerCapture(e.pointerId);
+    startX = e.clientX; startY = e.clientY; startW = photo.dispW; startH = photo.dispH;
+  });
+  handle.addEventListener('pointermove', e => {
+    if(!resizing) return;
+    const maxW = Math.min(MAX_W, (thumb.parentElement && thumb.parentElement.clientWidth) || MAX_W);
+    photo.dispW = Math.max(MIN_W, Math.min(maxW, startW + e.clientX - startX));
+    photo.dispH = Math.max(MIN_H, Math.min(MAX_H, startH + e.clientY - startY));
+    thumb.style.width = photo.dispW + 'px'; thumb.style.height = photo.dispH + 'px';
+    if(onResize) onResize();
+  });
+  function stop(){ if(resizing){ resizing = false; scheduleSave(); } }
+  handle.addEventListener('pointerup', stop); handle.addEventListener('pointerleave', stop); handle.addEventListener('pointercancel', stop);
+}
+
 function renderPhotos(row, it){
   const box = row.querySelector('.photos'); box.innerHTML = '';
   box.style.display = it.photos.length ? '' : 'none';
-  it.photos.forEach(ph => {
-    const w = document.createElement('div'); w.className = 'photo'; w.style.setProperty('--pw', (ph.w || 46) + 'mm');
-    w.innerHTML = '<img alt=""><button class="p-size" title="Change size">Size</button><button class="p-rm" title="Remove photo">×</button>';
-    w.querySelector('img').src = ph.src;
-    w.querySelector('.p-rm').onclick = () => { it.photos = it.photos.filter(p => p !== ph); renderPhotos(row, it); scheduleSave(); };
-    w.querySelector('.p-size').onclick = () => { const sizes = [30, 46, 70, 100]; ph.w = sizes[(sizes.indexOf(ph.w || 46) + 1) % sizes.length]; w.style.setProperty('--pw', ph.w + 'mm'); scheduleSave(); };
-    box.appendChild(w);
+  it.photos.forEach(photo => {
+    normalizePhoto(photo);
+    const thumb = document.createElement('div'); thumb.className = 'photo-thumb';
+    thumb.style.width = photo.dispW + 'px'; thumb.style.height = photo.dispH + 'px';
+    const inner = document.createElement('div'); inner.className = 'photo-inner';
+    const img = document.createElement('img'); img.draggable = false; img.alt = '';
+    applyImgTransform(img, photo);
+    inner.appendChild(img); thumb.appendChild(inner);
+    ensureImg(photo, () => { img.src = compositeDataURL(photo); });
+
+    const rm = document.createElement('button'); rm.className = 'rm-photo no-print'; rm.textContent = '×'; rm.title = 'Remove photo';
+    rm.onclick = e => { e.stopPropagation(); if(!confirm('Remove this photo?')) return; it.photos = it.photos.filter(p => p !== photo); renderPhotos(row, it); scheduleSave(); };
+    thumb.appendChild(rm);
+
+    const bar = document.createElement('div'); bar.className = 'photo-bottom-bar no-print';
+    const drawBtn = document.createElement('button'); drawBtn.className = 'draw-btn'; drawBtn.textContent = '✎ Draw';
+    drawBtn.onclick = e => { e.stopPropagation(); openAnnotator(it.id, photo.id); };
+    bar.appendChild(drawBtn);
+    const zw = document.createElement('div'); zw.className = 'zoom-overlay';
+    const zOut = document.createElement('button'); zOut.type = 'button'; zOut.className = 'zoom-btn'; zOut.textContent = '−';
+    const zr = document.createElement('input'); zr.type = 'range'; zr.min = '1'; zr.max = '4'; zr.step = '0.05'; zr.value = photo.zoom; zr.setAttribute('aria-label', 'Zoom');
+    const zIn = document.createElement('button'); zIn.type = 'button'; zIn.className = 'zoom-btn'; zIn.textContent = '+';
+    zr.oninput = e => { photo.zoom = parseFloat(e.target.value); applyImgTransform(img, photo); };
+    zr.addEventListener('change', scheduleSave);
+    const step = d => { photo.zoom = Math.max(1, Math.min(4, Math.round((photo.zoom + d) * 20) / 20)); zr.value = photo.zoom; applyImgTransform(img, photo); scheduleSave(); };
+    zOut.onclick = () => step(-0.2); zIn.onclick = () => step(0.2);
+    zw.appendChild(zOut); zw.appendChild(zr); zw.appendChild(zIn); bar.appendChild(zw);
+    thumb.appendChild(bar);
+
+    const handle = document.createElement('div'); handle.className = 'resize-handle no-print'; thumb.appendChild(handle);
+    setupResize(handle, thumb, photo, () => applyImgTransform(img, photo));
+    setupPan(img, photo);
+    box.appendChild(thumb);
   });
 }
+
+function encodeWithinBudget(img, startW, startH){
+  let w = startW, h = startH, dataURL = null;
+  for(let dimPass = 0; dimPass < 6; dimPass++){
+    const cnv = document.createElement('canvas'); cnv.width = w; cnv.height = h;
+    const ctx = cnv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+    let quality = 0.88;
+    for(let q = 0; q < 8; q++){
+      dataURL = cnv.toDataURL('image/jpeg', quality);
+      if(dataURL.length <= TARGET_B64_LEN || quality <= MIN_QUALITY) break;
+      quality = Math.max(MIN_QUALITY, quality - 0.08);
+    }
+    cnv.width = 0; cnv.height = 0;   // free canvas memory right away (phones cap it)
+    if(dataURL.length <= TARGET_B64_LEN || Math.max(w, h) <= MIN_DIM_FLOOR) break;
+    w = Math.round(w * 0.82); h = Math.round(h * 0.82);
+  }
+  return { dataURL, w, h };
+}
+function loadPhotoFile(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('could not be read'));
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('format not supported by this browser (e.g. HEIC)'));
+      img.onload = () => {
+        try{
+          let w = img.naturalWidth, h = img.naturalHeight;
+          const s = Math.min(1, MAX_DIM / Math.max(w, h)); w = Math.round(w * s); h = Math.round(h * s);
+          const r = encodeWithinBudget(img, w, h);
+          if(!r.dataURL || r.dataURL.length < 100){ reject(new Error('too large for this device to process')); return; }
+          const baseImg = new Image();
+          baseImg.onerror = () => reject(new Error('could not be processed'));
+          baseImg.onload = () => resolve({ dataURL: r.dataURL, w: r.w, h: r.h, baseImg });
+          baseImg.src = r.dataURL;
+        }catch(err){ reject(new Error('too large for this device to process')); }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+// One photo at a time, so phones don't run out of memory on a big batch.
+let photoBatchBusy = false;
+async function handleFiles(it, files){
+  if(!files.length) return;
+  if(photoBatchBusy){ alert('Still adding the previous photos. Please wait a moment, then add more.'); return; }
+  photoBatchBusy = true;
+  const failed = []; let added = 0;
+  try{
+    for(let i = 0; i < files.length; i++){
+      const f = files[i];
+      try{
+        const r = await Promise.race([ loadPhotoFile(f), new Promise((_, rej) => setTimeout(() => rej(new Error('took too long to process')), 45000)) ]);
+        it.photos.push({ id: uid('ph'), original: r.dataURL, marks: [], w: r.w, h: r.h, imgEl: r.baseImg, dispW: DEFAULT_W, dispH: DEFAULT_H, zoom: 1, panX: 0, panY: 0 });
+        added++;
+      }catch(err){ failed.push((f && f.name ? f.name : 'photo ' + (i + 1)) + ': ' + (err && err.message ? err.message : 'failed')); }
+    }
+  }finally{ photoBatchBusy = false; }
+  if(added){ const row = document.querySelector('.irow[data-id="' + it.id + '"]'); if(row) renderPhotos(row, it); scheduleSave(); }
+  if(failed.length) alert(failed.length + ' of ' + files.length + ' photo(s) could not be added:\n\n' + failed.join('\n') + '\n\nTip: add fewer photos at a time.');
+}
+let pendingPhotoItem = null;
+$('#photoInput').addEventListener('change', e => {
+  const files = Array.from(e.target.files || []); e.target.value = '';
+  if(pendingPhotoItem) handleFiles(pendingPhotoItem, files);
+});
+
+function compositeDataURL(photo){
+  const cnv = document.createElement('canvas');
+  cnv.width = photo.w || DEFAULT_W; cnv.height = photo.h || DEFAULT_H;
+  const ctx = cnv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cnv.width, cnv.height);
+  if(photo.imgEl && photo.imgEl.complete && photo.imgEl.naturalWidth > 0){
+    ctx.drawImage(photo.imgEl, 0, 0, cnv.width, cnv.height);
+  } else {
+    ctx.fillStyle = '#5b6472'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + Math.max(14, Math.round(cnv.width * 0.06)) + 'px Inter, system-ui, sans-serif';
+    ctx.fillText('Photo missing: re-upload it', cnv.width / 2, cnv.height / 2);
+  }
+  drawMarks(ctx, photo.marks);
+  return cnv.toDataURL('image/jpeg', 0.9);
+}
+
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function contrastColor(hex){
+    const c = (hex||'#e08a2c').replace('#','');
+    const r = parseInt(c.substring(0,2),16)||0, g = parseInt(c.substring(2,4),16)||0, b = parseInt(c.substring(4,6),16)||0;
+    const yiq = (r*299+g*587+b*114)/1000;
+    return yiq >= 150 ? '#111318' : '#ffffff';
+  }
+  function measureTextBox(ctx, mark){
+    ctx.font = '700 ' + mark.fontSize + 'px Inter, system-ui, sans-serif';
+    const lines = String(mark.text||'').split('\n');
+    const lineHeight = mark.fontSize * 1.25;
+    let maxW = 0;
+    lines.forEach(l => { const w = ctx.measureText(l).width; if(w>maxW) maxW=w; });
+    const padX = mark.style === 'plain' ? 4 : mark.fontSize*0.45;
+    const padY = mark.style === 'plain' ? 2 : mark.fontSize*0.3;
+    return { w: maxW + padX*2, h: lines.length*lineHeight + padY*2, lineHeight, padX, padY, lines };
+  }
+  function drawTextMark(ctx, mark){
+    const box = measureTextBox(ctx, mark);
+    const bx = mark.x - box.w/2, by = mark.y - box.h/2;
+    mark._box = { x: bx, y: by, w: box.w, h: box.h };
+    ctx.font = '700 ' + mark.fontSize + 'px Inter, system-ui, sans-serif';
+    ctx.textBaseline = 'top';
+    if(mark.style === 'solidBox'){
+      ctx.fillStyle = mark.color;
+      roundRect(ctx, bx, by, box.w, box.h, Math.min(10, mark.fontSize*0.2));
+      ctx.fill();
+      ctx.fillStyle = contrastColor(mark.color);
+      box.lines.forEach((line,i)=>{
+        const lw = ctx.measureText(line).width;
+        ctx.fillText(line, bx + (box.w-lw)/2, by + box.padY + i*box.lineHeight);
+      });
+    } else if(mark.style === 'outline'){
+      ctx.lineWidth = Math.max(2, mark.fontSize*0.09);
+      ctx.strokeStyle = '#000000';
+      ctx.lineJoin = 'round';
+      ctx.fillStyle = mark.color;
+      box.lines.forEach((line,i)=>{
+        const lw = ctx.measureText(line).width;
+        const tx = bx + (box.w-lw)/2, ty = by + box.padY + i*box.lineHeight;
+        ctx.strokeText(line, tx, ty);
+        ctx.fillText(line, tx, ty);
+      });
+    } else {
+      ctx.fillStyle = mark.color;
+      box.lines.forEach((line,i)=>{
+        const lw = ctx.measureText(line).width;
+        const tx = bx + (box.w-lw)/2, ty = by + box.padY + i*box.lineHeight;
+        ctx.fillText(line, tx, ty);
+      });
+    }
+  }
+  function drawArrowMark(ctx, m){
+    // Bold solid block arrow (thick rectangular shaft + large triangular head), like a clipart arrow
+    const dx = m.x2-m.x1, dy = m.y2-m.y1;
+    const L = Math.max(1, Math.hypot(dx,dy));
+    const ux = dx/L, uy = dy/L;   // unit direction
+    const px = -uy, py = ux;     // unit perpendicular
+
+    const shaftHalf = m.width * 1.3;
+    const headHalf = m.width * 2.7;
+    const headLen = Math.min(L * 0.5, Math.max(m.width * 4.5, 20));
+    const shaftLen = L - headLen;
+
+    function worldPt(along, across){
+      return [ m.x1 + ux*along + px*across, m.y1 + uy*along + py*across ];
+    }
+    const p1 = worldPt(0, -shaftHalf);
+    const p2 = worldPt(shaftLen, -shaftHalf);
+    const p3 = worldPt(shaftLen, -headHalf);
+    const p4 = worldPt(L, 0);
+    const p5 = worldPt(shaftLen, headHalf);
+    const p6 = worldPt(shaftLen, shaftHalf);
+    const p7 = worldPt(0, shaftHalf);
+
+    ctx.fillStyle = m.color;
+    ctx.beginPath();
+    ctx.moveTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]);
+    ctx.lineTo(p3[0], p3[1]);
+    ctx.lineTo(p4[0], p4[1]);
+    ctx.lineTo(p5[0], p5[1]);
+    ctx.lineTo(p6[0], p6[1]);
+    ctx.lineTo(p7[0], p7[1]);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function pointToSegmentDistance(p, a, b){
+    const dx=b[0]-a[0], dy=b[1]-a[1];
+    const lenSq = dx*dx+dy*dy;
+    let t = lenSq ? ((p[0]-a[0])*dx+(p[1]-a[1])*dy)/lenSq : 0;
+    t = Math.max(0, Math.min(1, t));
+    const projx = a[0]+t*dx, projy = a[1]+t*dy;
+    return Math.hypot(p[0]-projx, p[1]-projy);
+  }
+  function hitTestArrow(pt){
+    for(let i=workingMarks.length-1;i>=0;i--){
+      const m = workingMarks[i];
+      if(m.kind !== 'arrow') continue;
+      const dHead = Math.hypot(pt[0]-m.x2, pt[1]-m.y2);
+      if(dHead <= Math.max(24, m.width*2.8)) return {mark:m, part:'head'};
+      const dTail = Math.hypot(pt[0]-m.x1, pt[1]-m.y1);
+      if(dTail <= Math.max(20, m.width*1.6)) return {mark:m, part:'tail'};
+      const distSeg = pointToSegmentDistance(pt, [m.x1,m.y1], [m.x2,m.y2]);
+      if(distSeg <= Math.max(14, m.width*1.4)) return {mark:m, part:'body'};
+    }
+    return null;
+  }
+  function drawMarks(ctx, marks){
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    (marks||[]).forEach(m => {
+      if(m.kind === 'text'){
+        if(m.text && m.text.trim() !== '') drawTextMark(ctx, m);
+      } else if(m.kind === 'arrow'){
+        drawArrowMark(ctx, m);
+      } else {
+        if(!m.points || m.points.length < 1) return;
+        ctx.strokeStyle = m.color; ctx.lineWidth = m.width;
+        ctx.beginPath();
+        ctx.moveTo(m.points[0][0], m.points[0][1]);
+        for(let i=1;i<m.points.length;i++){ ctx.lineTo(m.points[i][0], m.points[i][1]); }
+        ctx.stroke();
+      }
+    });
+  }
+
+  // ---------------- Annotator modal ----------------
+  const modalOverlay = document.getElementById('modalOverlay');
+  const annotCanvas = document.getElementById('annotCanvas');
+  const actx = annotCanvas.getContext('2d');
+  const swatchesEl = document.getElementById('cswatches');
+  const widthRange = document.getElementById('widthRange');
+  const lineWidthRow = document.getElementById('lineWidthRow');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const freehandModeBtn = document.getElementById('freehandModeBtn');
+  const lineModeBtn = document.getElementById('lineModeBtn');
+  const textModeBtn = document.getElementById('textModeBtn');
+  const arrowModeBtn = document.getElementById('arrowModeBtn');
+  const placeArrowBtn = document.getElementById('placeArrowBtn');
+  const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+  const textPanel = document.getElementById('textPanel');
+  const textInput = document.getElementById('textInput');
+  const styleCycleBtn = document.getElementById('styleCycleBtn');
+  const fontSizeRange = document.getElementById('fontSizeRange');
+  const placeTextBtn = document.getElementById('placeTextBtn');
+
+  const PALETTE = ['#ff6a00', '#e2372b', '#f2c94c', '#22c55e', '#2f80ed', '#111318', '#ffffff'];
+  let currentColor = PALETTE[0];
+  let drawMode = 'freehand';
+  const TEXT_STYLES = [
+    {key:'solidBox', label:'Style: Solid box'},
+    {key:'outline', label:'Style: Outline'},
+    {key:'plain', label:'Style: Plain'}
+  ];
+  let textStyleIdx = 0;
+
+  let spectrumSwatchEl = null;
+  function clearSwatchSelection(){
+    Array.from(swatchesEl.children).forEach(el=>el.classList.remove('selected'));
+  }
+  PALETTE.forEach((c,i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cswatch' + (i===0?' selected':'');
+    b.style.background = c;
+    b.onclick = () => {
+      currentColor = c; clearSwatchSelection(); b.classList.add('selected');
+      if(selectedMark){ selectedMark.color = currentColor; fullRedraw(); }
+    };
+    swatchesEl.appendChild(b);
+  });
+  spectrumSwatchEl = document.createElement('label');
+  spectrumSwatchEl.className = 'cswatch spectrum-swatch';
+  spectrumSwatchEl.title = 'Pick any color';
+  const colorInput = document.createElement('input');
+  colorInput.type = 'color';
+  colorInput.value = '#e08a2c';
+  colorInput.oninput = (e) => {
+    currentColor = e.target.value;
+    clearSwatchSelection();
+    spectrumSwatchEl.classList.add('selected');
+    if(selectedMark){ selectedMark.color = currentColor; fullRedraw(); }
+  };
+  spectrumSwatchEl.appendChild(colorInput);
+  swatchesEl.appendChild(spectrumSwatchEl);
+
+  function setMode(mode){
+    drawMode = mode;
+    freehandModeBtn.classList.toggle('selected', mode==='freehand');
+    lineModeBtn.classList.toggle('selected', mode==='line');
+    arrowModeBtn.classList.toggle('selected', mode==='arrow');
+    textModeBtn.classList.toggle('selected', mode==='text');
+    lineWidthRow.style.display = (mode==='text') ? 'none' : 'flex';
+    textPanel.classList.toggle('open', mode==='text');
+    placeArrowBtn.style.display = (mode==='arrow') ? 'inline-block' : 'none';
+    if(mode !== 'text' && mode !== 'arrow'){ deselectMark(); }
+  }
+  freehandModeBtn.onclick = () => setMode('freehand');
+  lineModeBtn.onclick = () => setMode('line');
+  arrowModeBtn.onclick = () => setMode('arrow');
+  textModeBtn.onclick = () => setMode('text');
+
+  styleCycleBtn.onclick = () => {
+    textStyleIdx = (textStyleIdx+1) % TEXT_STYLES.length;
+    styleCycleBtn.textContent = TEXT_STYLES[textStyleIdx].label;
+    if(selectedMark){ selectedMark.style = TEXT_STYLES[textStyleIdx].key; fullRedraw(); }
+  };
+  fontSizeRange.oninput = () => {
+    if(selectedMark){ selectedMark.fontSize = parseFloat(fontSizeRange.value); fullRedraw(); }
+  };
+  widthRange.addEventListener('input', () => {
+    if(selectedMark && selectedMark.kind === 'arrow'){ selectedMark.width = parseFloat(widthRange.value); fullRedraw(); }
+  });
+  textInput.oninput = () => {
+    if(selectedMark){ selectedMark.text = textInput.value; fullRedraw(); }
+  };
+  placeTextBtn.onclick = () => {
+    const mark = {
+      kind:'text', x: annotCanvas.width/2, y: annotCanvas.height/2,
+      text: textInput.value.trim() || 'Text',
+      color: currentColor, style: TEXT_STYLES[textStyleIdx].key,
+      fontSize: parseFloat(fontSizeRange.value)
+    };
+    workingMarks.push(mark);
+    redoStackAnnot = [];
+    selectMark(mark);
+    fullRedraw();
+    updateUndoRedoState();
+  };
+  placeArrowBtn.onclick = () => {
+    const cx = annotCanvas.width/2, cy = annotCanvas.height/2;
+    const mark = {
+      kind:'arrow', x1: cx-70, y1: cy, x2: cx+70, y2: cy,
+      color: currentColor, width: Math.max(12, parseFloat(widthRange.value)*1.6)
+    };
+    workingMarks.push(mark);
+    redoStackAnnot = [];
+    selectMark(mark);
+    fullRedraw();
+    updateUndoRedoState();
+  };
+  deleteSelectedBtn.onclick = () => {
+    if(!selectedMark) return;
+    workingMarks = workingMarks.filter(m => m !== selectedMark);
+    deselectMark();
+    fullRedraw();
+    updateUndoRedoState();
+  };
+
+  let editingItemId = null, editingPhotoId = null;
+  let workingMarks = [], redoStackAnnot = [];
+  let baseImage = null;
+  let currentStroke = null;
+  let drawing = false;
+  let lineStart = null;
+  let selectedMark = null;
+  let draggingMark = false, dragStartPt = null, dragMarkStart = null, dragPart = null;
+
+  function selectMark(mark){
+    selectedMark = mark;
+    currentColor = mark.color;
+    clearSwatchSelection();
+    if(mark.kind === 'text'){
+      textInput.value = mark.text;
+      fontSizeRange.value = mark.fontSize;
+      textStyleIdx = TEXT_STYLES.findIndex(s=>s.key===mark.style); if(textStyleIdx<0) textStyleIdx=0;
+      styleCycleBtn.textContent = TEXT_STYLES[textStyleIdx].label;
+    } else if(mark.kind === 'arrow'){
+      widthRange.value = mark.width;
+    }
+    deleteSelectedBtn.style.display = 'inline-block';
+  }
+  function deselectMark(){
+    selectedMark = null;
+    textInput.value = '';
+    deleteSelectedBtn.style.display = 'none';
+  }
+
+  function findPhoto(itemId, photoId){
+    const item = doc && doc.items.find(i=>i.id===itemId);
+    if(!item) return null;
+    return item.photos.find(p=>p.id===photoId);
+  }
+
+  function openAnnotator(itemId, photoId){
+    const photo = findPhoto(itemId, photoId);
+    if(!photo) return;
+    if(!(photo.imgEl && photo.imgEl.complete && photo.imgEl.naturalWidth)){ ensureImg(photo, () => { if(photo.imgEl && photo.imgEl.naturalWidth) openAnnotator(itemId, photoId); }); return; }
+    editingItemId = itemId; editingPhotoId = photoId;
+    workingMarks = JSON.parse(JSON.stringify(photo.marks || []));
+    redoStackAnnot = [];
+    annotCanvas.width = photo.w; annotCanvas.height = photo.h;
+    baseImage = photo.imgEl;
+    setMode('freehand');
+    fullRedraw();
+    updateUndoRedoState();
+    modalOverlay.classList.add('open');
+  }
+
+  function fullRedraw(){
+    actx.clearRect(0,0,annotCanvas.width, annotCanvas.height);
+    if(baseImage && baseImage.complete){
+      actx.drawImage(baseImage, 0, 0, annotCanvas.width, annotCanvas.height);
+    }
+    drawMarks(actx, workingMarks);
+    if(selectedMark){
+      actx.save();
+      if(selectedMark.kind === 'arrow'){
+        actx.fillStyle = '#2f80ed';
+        actx.beginPath(); actx.arc(selectedMark.x2, selectedMark.y2, 9, 0, Math.PI*2); actx.fill();
+        actx.beginPath(); actx.arc(selectedMark.x1, selectedMark.y1, 7, 0, Math.PI*2); actx.fill();
+      } else {
+        actx.strokeStyle = '#2f80ed';
+        actx.setLineDash([6,4]);
+        actx.lineWidth = 2;
+        const b = selectedMark._box;
+        if(b) actx.strokeRect(b.x-4, b.y-4, b.w+8, b.h+8);
+      }
+      actx.restore();
+    }
+  }
+
+  function updateUndoRedoState(){
+    undoBtn.disabled = workingMarks.length === 0;
+    redoBtn.disabled = redoStackAnnot.length === 0;
+  }
+
+  function canvasPoint(evt){
+    const rect = annotCanvas.getBoundingClientRect();
+    const scaleX = annotCanvas.width / rect.width;
+    const scaleY = annotCanvas.height / rect.height;
+    return [ (evt.clientX - rect.left) * scaleX, (evt.clientY - rect.top) * scaleY ];
+  }
+
+  function hitTestText(pt){
+    for(let i=workingMarks.length-1;i>=0;i--){
+      const m = workingMarks[i];
+      if(m.kind === 'text' && m._box){
+        const b = m._box;
+        if(pt[0] >= b.x && pt[0] <= b.x+b.w && pt[1] >= b.y && pt[1] <= b.y+b.h) return m;
+      }
+    }
+    return null;
+  }
+
+  annotCanvas.addEventListener('pointerdown', (evt) => {
+    const pt = canvasPoint(evt);
+    if(drawMode === 'text'){
+      const hit = hitTestText(pt);
+      if(hit){
+        selectMark(hit);
+        draggingMark = true; dragStartPt = pt; dragMarkStart = {x:hit.x, y:hit.y};
+        fullRedraw();
+      } else {
+        deselectMark();
+        fullRedraw();
+      }
+      annotCanvas.setPointerCapture(evt.pointerId);
+      return;
+    }
+    if(drawMode === 'arrow'){
+      const hit = hitTestArrow(pt);
+      if(hit){
+        selectMark(hit.mark);
+        draggingMark = true; dragPart = hit.part; dragStartPt = pt;
+        dragMarkStart = {x1:hit.mark.x1, y1:hit.mark.y1, x2:hit.mark.x2, y2:hit.mark.y2};
+        fullRedraw();
+      } else {
+        deselectMark();
+        fullRedraw();
+      }
+      annotCanvas.setPointerCapture(evt.pointerId);
+      return;
+    }
+    drawing = true;
+    annotCanvas.setPointerCapture(evt.pointerId);
+    if(drawMode === 'line'){
+      lineStart = pt;
+      currentStroke = { kind:'stroke', color: currentColor, width: parseFloat(widthRange.value), points: [pt, pt] };
+    } else {
+      currentStroke = { kind:'stroke', color: currentColor, width: parseFloat(widthRange.value), points: [pt] };
+    }
+  });
+  annotCanvas.addEventListener('pointermove', (evt) => {
+    const pt = canvasPoint(evt);
+    if(drawMode === 'text'){
+      if(draggingMark && selectedMark){
+        selectedMark.x = dragMarkStart.x + (pt[0]-dragStartPt[0]);
+        selectedMark.y = dragMarkStart.y + (pt[1]-dragStartPt[1]);
+        fullRedraw();
+      }
+      return;
+    }
+    if(drawMode === 'arrow'){
+      if(draggingMark && selectedMark){
+        const dx = pt[0]-dragStartPt[0], dy = pt[1]-dragStartPt[1];
+        if(dragPart === 'head'){
+          selectedMark.x2 = dragMarkStart.x2 + dx;
+          selectedMark.y2 = dragMarkStart.y2 + dy;
+        } else if(dragPart === 'tail'){
+          selectedMark.x1 = dragMarkStart.x1 + dx;
+          selectedMark.y1 = dragMarkStart.y1 + dy;
+        } else {
+          selectedMark.x1 = dragMarkStart.x1 + dx;
+          selectedMark.y1 = dragMarkStart.y1 + dy;
+          selectedMark.x2 = dragMarkStart.x2 + dx;
+          selectedMark.y2 = dragMarkStart.y2 + dy;
+        }
+        fullRedraw();
+      }
+      return;
+    }
+    if(!drawing || !currentStroke) return;
+    if(drawMode === 'line'){
+      currentStroke.points = [lineStart, pt];
+      fullRedraw();
+      drawMarks(actx, [currentStroke]);
+    } else {
+      const prev = currentStroke.points[currentStroke.points.length-1];
+      currentStroke.points.push(pt);
+      actx.strokeStyle = currentStroke.color; actx.lineWidth = currentStroke.width;
+      actx.lineCap='round'; actx.lineJoin='round';
+      actx.beginPath(); actx.moveTo(prev[0], prev[1]); actx.lineTo(pt[0], pt[1]); actx.stroke();
+    }
+  });
+  function endStroke(){
+    if(drawMode === 'text' || drawMode === 'arrow'){
+      draggingMark = false;
+      dragPart = null;
+      return;
+    }
+    if(drawing && currentStroke && currentStroke.points.length > 1){
+      const dx = currentStroke.points[currentStroke.points.length-1][0] - currentStroke.points[0][0];
+      const dy = currentStroke.points[currentStroke.points.length-1][1] - currentStroke.points[0][1];
+      const moved = Math.hypot(dx,dy) > 1 || currentStroke.points.length > 2;
+      if(moved){
+        workingMarks.push(currentStroke);
+        redoStackAnnot = [];
+      }
+      updateUndoRedoState();
+    }
+    fullRedraw();
+    drawing = false; currentStroke = null; lineStart = null;
+  }
+  annotCanvas.addEventListener('pointerup', endStroke);
+  annotCanvas.addEventListener('pointerleave', endStroke);
+  annotCanvas.addEventListener('pointercancel', endStroke);
+
+  undoBtn.addEventListener('click', () => {
+    if(!workingMarks.length) return;
+    redoStackAnnot.push(workingMarks.pop());
+    deselectMark();
+    fullRedraw(); updateUndoRedoState();
+  });
+  redoBtn.addEventListener('click', () => {
+    if(!redoStackAnnot.length) return;
+    workingMarks.push(redoStackAnnot.pop());
+    fullRedraw(); updateUndoRedoState();
+  });
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if(!workingMarks.length) return;
+    redoStackAnnot = redoStackAnnot.concat(workingMarks.slice().reverse());
+    workingMarks = [];
+    deselectMark();
+    fullRedraw(); updateUndoRedoState();
+  });
+  document.getElementById('cancelAnnotBtn').addEventListener('click', closeAnnotator);
+  document.getElementById('saveAnnotBtn').addEventListener('click', () => {
+    const itemId = editingItemId;
+    const photo = findPhoto(editingItemId, editingPhotoId);
+    if(photo){ photo.marks = workingMarks.map(m => { const c = Object.assign({}, m); delete c._box; return c; }); }
+    closeAnnotator();
+    const it = doc.items.find(i => i.id === itemId);
+    const row = document.querySelector('.irow[data-id="' + itemId + '"]');
+    if(it && row) renderPhotos(row, it);
+    scheduleSave();
+  });
+  function closeAnnotator(){
+    modalOverlay.classList.remove('open');
+    editingItemId = null; editingPhotoId = null; drawing=false; currentStroke=null;
+    deselectMark();
+  }
+  modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) closeAnnotator(); });
+
 function shrinkImage(file, maxSide, quality){
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file); const img = new Image();
@@ -664,15 +1403,6 @@ function shrinkImage(file, maxSide, quality){
     img.src = url;
   });
 }
-$('#photoInput').addEventListener('change', async e => {
-  const it = pendingPhotoItem; if(!it) return;
-  for(const f of Array.from(e.target.files || [])){
-    try{ it.photos.push({ id: uid('ph'), src: await shrinkImage(f, 1600, 0.82), w: 46 }); }catch(err){ alert(err.message); }
-  }
-  const row = document.querySelector('.irow[data-id="' + it.id + '"]'); if(row) renderPhotos(row, it);
-  scheduleSave();
-});
-
 /* Logo */
 $('#logoSlot').addEventListener('click', e => { if(e.target.id === 'logoRm') return; $('#logoInput').value = ''; $('#logoInput').click(); });
 $('#logoRm').addEventListener('click', e => { e.stopPropagation(); doc.logo = ''; renderLogo(); scheduleSave(); });
@@ -727,7 +1457,7 @@ function summary(d){
 }
 async function persist(d){
   d.updatedAt = Date.now();
-  await store.set(docKey(d.id), d);
+  await store.set(docKey(d.id), cloneClean(d));
   const idx = await loadIndex();
   const i = idx.findIndex(e => e.id === d.id);
   if(i >= 0) idx[i] = summary(d); else idx.push(summary(d));
@@ -738,6 +1468,7 @@ async function persist(d){
 function openDocObj(d){
   doc = d;
   if(!doc.hidden) doc.hidden = [];
+  doc.items.forEach(it => { it.photos = (it.photos || []).map(normalizePhoto); });
   doc.fields = Object.assign({}, DEFAULT_FIELDS, doc.fields);
   applyTheme(); renderFields(); renderLogo(); renderMeta(); renderSections(); renderItems(); updateTotal();
   document.body.className = 'view-editor';
@@ -773,7 +1504,7 @@ async function renderList(){
 }
 async function duplicate(id, asKind){
   const src = await store.get(docKey(id)); if(!src) return;
-  const d = JSON.parse(JSON.stringify(src));
+  const d = cloneClean(src);
   d.id = uid('doc'); d.docType = asKind || src.docType; d.date = todayISO();
   d.docNo = await nextNo(d.docType); d.createdAt = Date.now(); d.ref = asKind ? src.docNo : (src.ref || '');
   if(asKind){
@@ -835,7 +1566,7 @@ $('#restoreInput').addEventListener('change', async e => {
       if(!d || !d.id) continue;
       const cur = have.has(d.id) ? await store.get(docKey(d.id)) : null;
       if(cur && (cur.updatedAt || 0) >= (d.updatedAt || 0)) continue;
-      await store.set(docKey(d.id), d);
+      await store.set(docKey(d.id), cloneClean(d));
       const i = idx.findIndex(x => x.id === d.id); if(i >= 0){ idx[i] = summary(d); updated++; } else { idx.push(summary(d)); added++; }
     }
     await saveIndex(idx);
@@ -844,6 +1575,7 @@ $('#restoreInput').addEventListener('change', async e => {
   }catch(err){ alert('Restore failed: ' + err.message); }
 });
 
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && modalOverlay.classList.contains('open')) closeAnnotator(); });
 window.addEventListener('beforeunload', () => { if(saveTimer && doc){ clearTimeout(saveTimer); persist(doc); } });
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && saveTimer) flushSave(); });
 
