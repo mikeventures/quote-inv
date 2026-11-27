@@ -69,7 +69,41 @@ button{ font:inherit; cursor:pointer; }
 .card .client{ font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .card .meta{ font-size:13px; color:var(--app-muted); display:flex; justify-content:space-between; }
 .card .total{ font-weight:700; color:var(--app-ink); }
-.card .actions{ display:flex; gap:4px; margin-top:6px; }
+.card .actions{ display:flex; gap:4px; margin-top:6px; align-items:center; flex-wrap:wrap; }
+.card.flash{ animation:flash 1.6s ease-out; }
+@keyframes flash{ 0%{ box-shadow:0 0 0 4px #E8A04C; } 100%{ box-shadow:0 0 0 0 transparent; } }
+@media (prefers-reduced-motion:reduce){ .card.flash{ animation:none; box-shadow:0 0 0 3px #E8A04C; } }
+.sort-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+.seg{ display:flex; background:var(--app-card); border-radius:999px; padding:3px; }
+.seg button{ border:0; background:transparent; border-radius:999px; padding:7px 13px; font-size:13px; font-weight:600; color:var(--app-muted); }
+.seg button[aria-pressed="true"]{ background:var(--app-ink); color:#fff; }
+.sort-row label{ font-size:13px; color:var(--app-muted); margin-left:6px; }
+.sort-row select{ border:0; border-radius:999px; padding:8px 12px; font:inherit; font-size:13px; font-weight:600; background:var(--app-card); color:var(--app-ink); }
+.status{ border:0; border-radius:999px; padding:5px 12px; font:inherit; font-size:12.5px; font-weight:600; width:9.5em; max-width:100%; text-align:center; background:#F1EDE7; color:#5E574E; }
+.status:focus{ outline:2px solid #E8A04C; }
+.status.s-pending{ background:#FFF3DC; color:#8A5A12; }
+.status.s-follow{ background:#E5EEF9; color:#2B5285; }
+.status.s-won{ background:#E3F2E6; color:#2E6B3B; }
+.status.s-lost{ background:#F8E3DF; color:#9A3B2B; }
+.status.s-paid{ background:#DDF0EC; color:#1F6359; }
+/* List view */
+.cards.as-list{ display:flex; flex-direction:column; gap:0; background:var(--app-card); border-radius:18px; overflow:hidden; }
+.list-head-row, .cards.as-list .card{ display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) 0.9fr 1fr 1fr 10em auto; gap:12px; align-items:center; padding:12px 18px; border-radius:0; }
+.list-head-row{ font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--app-muted); background:#F1EDE7; }
+.cards.as-list .card:nth-child(even){ background:#FBFAF8; }
+.cards.as-list .card:hover{ box-shadow:none; background:#FFF8EC; }
+.cards.as-list .card .stripe{ width:4px; }
+.cards.as-list .card .actions{ margin:0; flex-wrap:nowrap; }
+.lc-no{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-weight:600; }
+.lc-client{ font-weight:700; overflow-wrap:anywhere; }
+.lc-muted{ color:var(--app-muted); font-size:13px; }
+.lc-total{ font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+@media (max-width:860px){
+  .list-head-row{ display:none; }
+  .cards.as-list .card{ grid-template-columns:1fr auto; gap:4px 10px; }
+  .cards.as-list .card > *{ grid-column:auto; }
+  .cards.as-list .card .actions{ grid-column:1 / -1; flex-wrap:wrap; }
+}
 .empty{ text-align:center; color:var(--app-muted); padding:60px 20px; background:var(--app-card); border-radius:18px; }
 
 /* ================= Paper (the document itself) ================= */
@@ -464,6 +498,26 @@ button{ font:inherit; cursor:pointer; }
     <button class="btn small filter-btn" data-filter="invoice" aria-pressed="false">Invoices</button>
     <button class="btn small filter-btn" data-filter="proposal" aria-pressed="false">Proposals</button>
   </div>
+  <div class="sort-row">
+    <div class="seg" role="group" aria-label="View">
+      <button id="gridViewBtn" aria-pressed="true">⊞ Grid</button>
+      <button id="listViewBtn" aria-pressed="false">☰ List</button>
+    </div>
+    <label for="sortField">Sort by</label>
+    <select id="sortField">
+      <option value="updatedAt">Last updated</option>
+      <option value="docNo">Quote / invoice no.</option>
+      <option value="date">Document date</option>
+      <option value="client">Customer name</option>
+      <option value="total">Total</option>
+      <option value="status">Status</option>
+    </select>
+    <button class="btn small" id="sortDirBtn">↓ Desc</button>
+  </div>
+  <datalist id="statusOptions">
+    <option value="Pending"></option><option value="Follow up"></option><option value="Still comparing"></option>
+    <option value="Accepted"></option><option value="Rejected"></option><option value="Deposit paid"></option><option value="Paid"></option>
+  </datalist>
   <div class="cards" id="cards"></div>
   <div class="empty" id="empty" hidden>No documents yet. Start with <b>+ Quotation</b> above.</div>
 </main>
@@ -1583,7 +1637,7 @@ function scheduleSave(){
 async function flushSave(){ if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; await persist(doc); } }
 function summary(d){
   return { id: d.id, docType: d.docType, docNo: d.docNo, date: d.date, theme: d.theme,
-    client: d.fields.billName || '', total: d.items.reduce((s, it) => s + itemValue(it), 0), updatedAt: d.updatedAt, ref: d.ref || '' };
+    client: d.fields.billName || '', total: d.items.reduce((s, it) => s + itemValue(it), 0), updatedAt: d.updatedAt, ref: d.ref || '', status: d.status || '' };
 }
 async function persist(d){
   d.updatedAt = Date.now();
@@ -1610,22 +1664,114 @@ async function openDoc(id){ const d = await store.get(docKey(id)); if(!d){ alert
 async function backToList(){ await flushSave(); doc = null; document.title = 'Cosy Space Documents'; document.body.className = 'view-list'; renderList(); }
 
 let filter = 'all';
+let view = { mode: 'grid', field: 'updatedAt', dir: 'desc' };
+let flashId = null;
+(async () => { try{ const p = await prefs(); if(p.view) view = Object.assign(view, p.view); syncViewControls(); renderList(); }catch(e){} })();
+function syncViewControls(){
+  $('#gridViewBtn').setAttribute('aria-pressed', String(view.mode === 'grid'));
+  $('#listViewBtn').setAttribute('aria-pressed', String(view.mode === 'list'));
+  $('#sortField').value = view.field;
+  $('#sortDirBtn').textContent = view.dir === 'desc' ? '↓ Desc' : '↑ Asc';
+}
+function saveView(){ syncViewControls(); setPref('view', view); renderList(); }
+$('#gridViewBtn').onclick = () => { view.mode = 'grid'; saveView(); };
+$('#listViewBtn').onclick = () => { view.mode = 'list'; saveView(); };
+$('#sortField').onchange = e => { view.field = e.target.value; view.dir = (view.field === 'client' || view.field === 'status') ? 'asc' : 'desc'; saveView(); };
+$('#sortDirBtn').onclick = () => { view.dir = view.dir === 'desc' ? 'asc' : 'desc'; saveView(); };
+
+function statusClass(v){
+  const t = String(v || '').toLowerCase();
+  if(!t) return '';
+  if(/paid/.test(t)) return 's-paid';
+  if(/accept|won|complete|confirm/.test(t)) return 's-won';
+  if(/reject|lost|cancel|no response/.test(t)) return 's-lost';
+  if(/follow|compar/.test(t)) return 's-follow';
+  return 's-pending';
+}
+async function setDocStatus(id, value){
+  const d = await store.get(docKey(id)); if(!d) return;
+  d.status = value; await store.set(docKey(id), d);   // keep updatedAt so the list doesn't jump while typing
+  const idx = await loadIndex(); const e = idx.find(x => x.id === id); if(e){ e.status = value; await saveIndex(idx); }
+}
+function statusInput(e){
+  const inp = document.createElement('input');
+  inp.className = 'status ' + statusClass(e.status); inp.value = e.status || ''; inp.placeholder = 'Set status';
+  inp.setAttribute('list', 'statusOptions'); inp.setAttribute('aria-label', 'Status for ' + e.docNo);
+  inp.addEventListener('click', ev => ev.stopPropagation());
+  inp.addEventListener('keydown', ev => { ev.stopPropagation(); if(ev.key === 'Enter') inp.blur(); });
+  inp.addEventListener('input', () => { inp.className = 'status ' + statusClass(inp.value); });
+  inp.addEventListener('change', () => { e.status = inp.value.trim(); setDocStatus(e.id, e.status); });
+  return inp;
+}
+function timeAgo(ts){
+  if(!ts) return '';
+  const m = Math.round((Date.now() - ts) / 60000);
+  if(m < 1) return 'just now'; if(m < 60) return m + ' min ago';
+  const h = Math.round(m / 60); if(h < 24) return h + 'h ago';
+  const d = Math.round(h / 24); if(d < 30) return d + 'd ago';
+  return new Date(ts).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+}
+function sortEntries(list){
+  const f = view.field, mul = view.dir === 'asc' ? 1 : -1;
+  const key = e => f === 'total' ? (e.docType === 'proposal' ? -1 : (e.total || 0))
+                : f === 'updatedAt' ? (e.updatedAt || 0)
+                : f === 'date' ? (e.date || '')
+                : f === 'client' ? (e.client || '').toLowerCase()
+                : f === 'status' ? (e.status || '').toLowerCase()
+                : String(e.docNo || '');
+  return list.sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    // empty names/statuses always go last
+    if((f === 'client' || f === 'status') && (!ka || !kb) && ka !== kb) return ka ? -1 : 1;
+    let c = typeof ka === 'number' ? ka - kb : String(ka).localeCompare(String(kb), undefined, { numeric:true, sensitivity:'base' });
+    if(c === 0) c = (a.updatedAt || 0) - (b.updatedAt || 0);
+    return c * mul;
+  });
+}
 async function renderList(){
-  const idx = (await loadIndex()).slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const idx = await loadIndex();
   const q = $('#search').value.trim().toLowerCase();
-  const list = idx.filter(e => (filter === 'all' || e.docType === filter) && (!q || (e.client + ' ' + e.docNo + ' ' + (e.ref || '')).toLowerCase().includes(q)));
+  const list = sortEntries(idx.filter(e => (filter === 'all' || e.docType === filter) &&
+    (!q || (e.client + ' ' + e.docNo + ' ' + (e.ref || '') + ' ' + (e.status || '')).toLowerCase().includes(q))));
   const cards = $('#cards'); cards.innerHTML = '';
+  cards.classList.toggle('as-list', view.mode === 'list');
   $('#empty').hidden = idx.length > 0;
+  if(view.mode === 'list' && list.length){
+    const h = document.createElement('div'); h.className = 'list-head-row';
+    h.innerHTML = '<span>Customer</span><span>Number</span><span>Date</span><span>Total</span><span>Updated</span><span>Status</span><span></span>';
+    cards.appendChild(h);
+  }
   list.forEach(e => {
-    const c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<span class="stripe" style="background:' + (THEME_COLOR[e.theme] || '#ccc') + '"></span>' +
-      '<div class="top"><span class="no">' + esc(e.docNo) + '</span><span class="badge ' + e.docType + '">' + (KIND_NAME[e.docType] || 'Quotation') + '</span></div>' +
-      '<div class="client">' + (e.client ? esc(e.client) : '<span style="color:#A79F95">No client yet</span>') + '</div>' +
-      '<div class="meta"><span>' + esc(fmtDateLong(e.date)) + (e.ref ? ' · from ' + esc(e.ref) : '') + '</span><span class="total">' + (e.docType === 'proposal' ? '' : money(e.total)) + '</span></div>' +
-      '<div class="actions"><button class="btn small" data-a="dup">Duplicate</button><button class="btn small danger" data-a="del">Delete</button></div>';
-    c.addEventListener('click', ev => {
+    const c = document.createElement('div'); c.className = 'card' + (e.id === flashId ? ' flash' : '');
+    const badge = '<span class="badge ' + e.docType + '">' + (KIND_NAME[e.docType] || 'Quotation') + '</span>';
+    const client = e.client ? esc(e.client) : '<span style="color:#A79F95">No client yet</span>';
+    const total = e.docType === 'proposal' ? '' : money(e.total);
+    const actions = '<div class="actions"><button class="btn small" data-a="dup">Duplicate</button><button class="btn small danger" data-a="del">Delete</button></div>';
+    if(view.mode === 'list'){
+      c.innerHTML = '<span class="stripe" style="background:' + (THEME_COLOR[e.theme] || '#ccc') + '"></span>' +
+        '<div class="lc-client">' + client + '</div>' +
+        '<div class="lc-no">' + badge + esc(e.docNo) + '</div>' +
+        '<div class="lc-muted">' + esc(fmtDateLong(e.date)) + '</div>' +
+        '<div class="lc-total">' + total + '</div>' +
+        '<div class="lc-muted">' + esc(timeAgo(e.updatedAt)) + '</div>' +
+        '<div class="st"></div>' + actions;
+      c.querySelector('.st').appendChild(statusInput(e));
+    } else {
+      c.innerHTML = '<span class="stripe" style="background:' + (THEME_COLOR[e.theme] || '#ccc') + '"></span>' +
+        '<div class="top"><span class="no">' + esc(e.docNo) + '</span>' + badge + '</div>' +
+        '<div class="client">' + client + '</div>' +
+        '<div class="meta"><span>' + esc(fmtDateLong(e.date)) + (e.ref ? ' · from ' + esc(e.ref) : '') + '</span><span class="total">' + total + '</span></div>' +
+        '<div class="meta"><span>Updated ' + esc(timeAgo(e.updatedAt)) + '</span></div>' + actions;
+      c.querySelector('.actions').prepend(statusInput(e));
+    }
+    c.addEventListener('click', async ev => {
       const a = ev.target.dataset && ev.target.dataset.a;
-      if(a === 'dup'){ ev.stopPropagation(); duplicate(e.id); return; }
+      if(a === 'dup'){
+        ev.stopPropagation(); ev.target.disabled = true;
+        const d = await duplicate(e.id);
+        if(d){ flashId = d.id; await renderList(); const el = document.querySelector('.card.flash'); if(el) el.scrollIntoView({ block:'nearest', behavior:'smooth' }); setTimeout(() => { flashId = null; }, 1700); }
+        return;
+      }
       if(a === 'del'){ ev.stopPropagation(); del(e.id, e.docNo); return; }
       openDoc(e.id);
     });
@@ -1636,7 +1782,7 @@ async function duplicate(id, asKind){
   const src = await store.get(docKey(id)); if(!src) return;
   const d = cloneClean(src);
   d.id = uid('doc'); d.docType = asKind || src.docType; d.date = todayISO();
-  d.docNo = await nextNo(d.docType); d.createdAt = Date.now(); d.ref = asKind ? src.docNo : (src.ref || '');
+  d.docNo = await nextNo(d.docType); d.createdAt = Date.now(); d.status = ''; d.ref = asKind ? src.docNo : (src.ref || '');
   if(asKind){
     if(/quotation/i.test(d.fields.title)) d.fields.title = KIND_NAME[asKind];
     if(d.fields.intro === DEFAULT_FIELDS.intro) d.fields.intro = INTRO[asKind];
