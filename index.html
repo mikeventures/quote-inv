@@ -107,6 +107,44 @@ input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-
   .cards.as-list .card .actions{ grid-column:1 / -1; flex-wrap:wrap; }
 }
 .empty{ text-align:center; color:var(--app-muted); padding:60px 20px; background:var(--app-card); border-radius:18px; }
+/* Status filter chips + follow-up dates */
+.status-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 14px; }
+.status-chips .btn .n{ opacity:.6; margin-left:5px; font-weight:500; }
+.status-chips .btn[aria-pressed="true"]{ background:var(--app-ink); color:#fff; }
+.status-chips .btn.due:not([aria-pressed="true"]){ color:var(--app-danger); }
+.fu{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--app-muted); cursor:default; }
+.fu span{ white-space:nowrap; }
+.fu input{ font:inherit; font-size:12px; border:0; border-radius:999px; padding:5px 10px; background:#F1EDE7; color:var(--app-ink); min-width:0; max-width:150px; }
+.fu.due span{ color:var(--app-danger); font-weight:700; }
+.fu.due input{ background:#F8E3DF; color:#9A3B2B; font-weight:700; }
+.due-badge{ font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; padding:3px 8px; border-radius:999px; background:#F8E3DF; color:#9A3B2B; margin-left:6px; }
+.card .bal{ font-size:12.5px; font-weight:700; color:#2B5285; }
+.cards.as-list .st{ display:flex; flex-direction:column; gap:4px; }
+.cards.as-list .fu span{ display:none; }
+.cards.as-list .fu input{ max-width:none; width:10.5em; }
+.lc-total .bal{ display:block; font-size:11.5px; }
+/* Light dialogs (saved items, AI import) */
+.sheet{ background:#fff; color:var(--app-ink); border-radius:18px; width:100%; max-width:640px; max-height:94vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.35); }
+.sheet-head{ display:flex; align-items:baseline; gap:10px; padding:16px 18px 6px; }
+.sheet-head h3{ margin:0; font-family:Fraunces, Georgia, serif; font-weight:600; font-size:22px; }
+.sheet-head .hint2{ margin-left:auto; font-size:12px; color:var(--app-muted); }
+.sheet-body{ padding:8px 18px 14px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+.sheet-foot{ display:flex; gap:8px; justify-content:flex-end; padding:12px 18px; border-top:1px solid #EEE9E2; flex-wrap:wrap; }
+.sheet input[type=search], .sheet textarea{ width:100%; border:0; background:#F4F1EC; border-radius:12px; padding:10px 14px; font:inherit; font-size:14px; color:var(--app-ink); }
+.sheet textarea{ min-height:180px; resize:vertical; font:12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.sheet .sub{ font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--app-muted); margin-top:4px; }
+.lib-list{ display:flex; flex-direction:column; background:#FAF8F5; border-radius:12px; max-height:34vh; overflow:auto; }
+.lib-row{ display:flex; gap:8px; align-items:center; padding:10px 12px; border-top:1px solid #EEE9E2; }
+.lib-row:first-child{ border-top:0; }
+.lib-txt{ flex:1 1 auto; min-width:0; }
+.lib-title{ font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lib-meta{ font-size:12px; color:var(--app-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lib-empty{ padding:16px; color:var(--app-muted); font-size:13px; text-align:center; }
+.ai-status{ font-size:13px; min-height:18px; }
+.ai-status.ok{ color:#2E6B3B; } .ai-status.bad{ color:var(--app-danger); }
+.sheet details{ font-size:13px; color:var(--app-muted); }
+.sheet details summary{ cursor:pointer; color:var(--app-ink); font-weight:600; }
+.sheet pre{ white-space:pre-wrap; background:#F4F1EC; border-radius:12px; padding:12px; font-size:11.5px; max-height:220px; overflow:auto; margin:8px 0; color:var(--app-ink); }
 
 /* ================= Paper (the document itself) ================= */
 .paper-wrap{ padding:12px 12px 80px; }
@@ -228,6 +266,21 @@ input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-
 .total-box{ min-width:78mm; background:var(--accent); color:var(--accent-ink); border-radius:12px; padding:12px 16px; display:flex; justify-content:space-between; align-items:baseline; gap:16px; }
 .total-box .tl{ font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; opacity:.9; }
 .total-box .tv{ font-family:var(--head-font); font-size:22px; font-weight:600; }
+/* Discount / SST above the total, deposit / balance below it (invoices) */
+.totals{ flex-direction:column; align-items:flex-end; }
+.adj-lines{ min-width:78mm; display:flex; flex-direction:column; }
+.adj-lines.top{ margin-bottom:4px; } .adj-lines.bottom{ margin-top:4px; }
+.adj{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:4px 16px; font-size:12px; }
+.adj .al{ color:var(--muted); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.adj .av{ font-weight:600; white-space:nowrap; color:var(--ink); }
+.adj.bal{ padding-top:7px; }
+.adj.bal .al{ color:var(--accent); font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
+.adj.bal .av{ font-family:var(--head-font); font-size:18px; }
+.adj-in{ font:inherit; font-size:12px; border:0; border-radius:999px; padding:4px 10px; width:120px; background:#F4F1EC; color:#22201D; }
+select.adj-in{ width:auto; }
+.adj-in:focus{ outline:2px solid #E8A04C; }
+.paper:not(.invoice-mode) .inv-only{ display:none !important; }
+.add-row{ display:flex; gap:4px; flex-wrap:wrap; }
 
 .terms{ margin-top:8mm; display:grid; grid-template-columns:1fr 1fr; gap:6mm 10mm; }
 .terms .full{ grid-column:1 / -1; }
@@ -415,7 +468,7 @@ input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-
   :where(body:not(.pdf-capture)) .irow .numcell[data-lbl="Amount"]{ grid-column:4; }
   :where(body:not(.pdf-capture)) .irow .numcell::before{ content:attr(data-lbl); display:block; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); text-align:right; }
   :where(body:not(.pdf-capture)) .row-tools{ opacity:1; }
-  :where(body:not(.pdf-capture)) .total-box{ min-width:0; width:100%; }
+  :where(body:not(.pdf-capture)) .total-box, :where(body:not(.pdf-capture)) .adj-lines{ min-width:0; width:100%; }
   :where(body:not(.pdf-capture)) .appbar{ padding:8px 10px; }
   :where(body:not(.pdf-capture)) .design-picker span.lbl{ display:none; }
 }
@@ -488,6 +541,7 @@ input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-
   <button class="btn editor-only" id="toInvoiceBtn">Create invoice</button>
   <button class="btn editor-only" id="toProposalBtn" title="Copy this quotation as a proposal with no prices">Create proposal</button>
   <button class="btn editor-only" id="dupBtn">Duplicate</button>
+  <button class="btn editor-only" id="excelBtn" title="Download this document as an Excel sheet. Needs internet the first time.">Excel</button>
   <button class="btn editor-only" id="downloadPdfBtn" title="Builds an A4 PDF in the page: no browser header or footer, same layout as on a laptop. Needs internet the first time.">Download PDF(phone)</button>
   <button class="btn primary editor-only" id="printBtn">Save as PDF</button>
 </header>
@@ -500,6 +554,8 @@ input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-
       <p>Saved automatically in this browser. Use Backup to move them to another device.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="aiImportBtn" title="Paste a quotation written by an AI bot (ChatGPT, Grok, Claude…) and turn it into an editable quotation">Import from AI</button>
+      <button class="btn small" id="trackerBtn" title="Download every document as one Excel sheet: number, client, total, deposit, balance, status, follow-up">Export tracker</button>
       <button class="btn small" id="backupBtn">Backup</button>
       <button class="btn small" id="restoreBtn">Restore</button>
       <input type="file" id="restoreInput" accept=".json,application/json" hidden>
@@ -512,6 +568,7 @@ input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-
     <button class="btn small filter-btn" data-filter="invoice" aria-pressed="false">Invoices</button>
     <button class="btn small filter-btn" data-filter="proposal" aria-pressed="false">Proposals</button>
   </div>
+  <div class="status-chips" id="statusChips" role="group" aria-label="Filter by status"></div>
   <div class="sort-row">
     <div class="seg" role="group" aria-label="View">
       <button id="gridViewBtn" aria-pressed="true">⊞ Grid</button>
@@ -576,11 +633,20 @@ input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-
     <section class="items">
       <div class="irow ihead"><div>#</div><div>Description</div><div>Qty</div><div>Unit price</div><div>Amount</div></div>
       <div class="items-body" id="itemsBody"></div>
-      <div class="add-row"><button id="addItemBtn">+ Add item</button></div>
+      <div class="add-row"><button id="addItemBtn">+ Add item</button><button id="libBtn" title="Insert a line you saved before, or save a line from this document">Saved items</button></div>
     </section>
 
     <section class="totals">
+      <div class="adj-lines top">
+        <div class="adj hidden-sec" id="subRow"><span class="al">Subtotal</span><span class="av" id="subVal"></span></div>
+        <div class="adj is-empty" id="discRow"><span class="al"><span id="discLbl">Discount</span><input class="adj-in screen-only" id="discIn" placeholder="e.g. 500 or 10%" inputmode="decimal" aria-label="Discount (amount or %)"></span><span class="av" id="discVal"></span></div>
+        <div class="adj is-empty" id="sstRow"><span class="al"><span id="sstLbl">SST</span><select class="adj-in screen-only" id="sstSel" aria-label="SST rate"><option value="">None</option><option value="6">6%</option><option value="8">8%</option></select></span><span class="av" id="sstVal"></span></div>
+      </div>
       <div class="total-box"><span class="tl" id="totalLabel">Total (MYR)</span><span class="tv" id="grandTotal">RM 0.00</span></div>
+      <div class="adj-lines bottom inv-only">
+        <div class="adj is-empty" id="depRow"><span class="al"><span>Less: deposit received</span><input class="adj-in screen-only" id="depIn" placeholder="amount" inputmode="decimal" aria-label="Deposit received"></span><span class="av" id="depVal"></span></div>
+        <div class="adj bal hidden-sec" id="balRow"><span class="al">Balance due</span><span class="av" id="balVal"></span></div>
+      </div>
     </section>
 
     <section class="terms" id="terms">
@@ -635,6 +701,39 @@ input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-
 </div>
 
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
+
+<div class="modal-overlay no-print" id="libOverlay">
+  <div class="sheet" role="dialog" aria-label="Saved items">
+    <div class="sheet-head"><h3>Saved items</h3><span class="hint2">kept in this browser, for every document</span></div>
+    <div class="sheet-body">
+      <input type="search" id="libSearch" placeholder="Search saved items…">
+      <div class="lib-list" id="libList"></div>
+      <div class="sub">Save a line from this document</div>
+      <div class="lib-list" id="libFromDoc"></div>
+    </div>
+    <div class="sheet-foot"><button class="btn primary" id="libClose">Done</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay no-print" id="aiOverlay">
+  <div class="sheet" role="dialog" aria-label="Import from AI">
+    <div class="sheet-head"><h3>Import from AI</h3><span class="hint2">creates a normal, editable quotation</span></div>
+    <div class="sheet-body">
+      <div style="font-size:13px;color:var(--app-muted)">Paste what your AI bot produced. Extra text around it is fine; only the quotation data is picked out.</div>
+      <textarea id="aiText" placeholder='Paste here…  {"client":{"name":"…"},"items":[{"description":"…","qty":1,"price":100}]}' spellcheck="false"></textarea>
+      <div class="ai-status" id="aiStatus"></div>
+      <details>
+        <summary>Instructions to give your AI bot</summary>
+        <pre id="aiPrompt"></pre>
+        <button class="btn small" id="aiCopyBtn">Copy instructions</button>
+      </details>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn" id="aiCancel">Cancel</button>
+      <button class="btn primary" id="aiGo" disabled>Create quotation</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -792,6 +891,7 @@ function renderMeta(){
   $('#toInvoiceBtn').style.display = doc.docType === 'quotation' ? '' : 'none';
   $('#toProposalBtn').style.display = doc.docType === 'quotation' ? '' : 'none';
   paper.classList.toggle('proposal-mode', doc.docType === 'proposal');
+  paper.classList.toggle('invoice-mode', doc.docType === 'invoice');
   $('#totalLabel').textContent = doc.docType === 'invoice' ? 'Amount due (MYR)' : 'Total (MYR)';
 }
 function renderSections(){
@@ -901,7 +1001,47 @@ function evalCalc(raw){
   try{ const v = expr(); return (i === src.length && isFinite(v)) ? v : null; }catch(e){ return null; }
 }
 function itemValue(it){ const n = parseNum(amountText(it)); return isFinite(n) ? n : 0; }
-function updateTotal(){ $('#grandTotal').textContent = money(doc.items.reduce((s, it) => s + itemValue(it), 0)); }
+// Subtotal = the lines. Discount is an amount ("500") or a percentage ("10%") of the subtotal.
+// SST is charged on (subtotal − discount). Deposit and balance only apply to invoices.
+function round2(n){ return Math.round(n * 100) / 100; }
+function num0(v){ const n = parseNum(String(v == null ? '' : v).replace('%', '')); return isFinite(n) ? n : 0; }
+function docTotals(d){
+  const a = d.adj || {};
+  const subtotal = round2(d.items.reduce((s, it) => s + itemValue(it), 0));
+  const draw = String(a.discount || '').trim();
+  let discount = 0, discountPct = null;
+  if(draw){
+    if(/%\s*$/.test(draw)){ discountPct = num0(draw); discount = round2(subtotal * discountPct / 100); }
+    else discount = num0(draw);
+  }
+  const rate = parseFloat(a.sst) || 0;
+  const sst = round2((subtotal - discount) * rate / 100);
+  const grand = round2(subtotal - discount + sst);
+  const deposit = d.docType === 'invoice' ? num0(a.deposit) : 0;
+  return { subtotal, discount, discountPct, rate, sst, grand, deposit, balance: round2(grand - deposit) };
+}
+function updateTotal(){
+  const t = docTotals(doc);
+  const hasAdj = !!(t.discount || t.sst);
+  $('#subRow').classList.toggle('hidden-sec', !hasAdj);
+  $('#subVal').textContent = money(t.subtotal);
+  $('#discLbl').textContent = 'Discount' + (t.discountPct !== null && t.discount ? ' (' + t.discountPct + '%)' : '');
+  $('#discVal').textContent = t.discount ? '− ' + money(t.discount) : '';
+  $('#discRow').classList.toggle('is-empty', !t.discount);
+  $('#sstLbl').textContent = t.rate ? 'SST ' + t.rate + '%' : 'SST';
+  $('#sstVal').textContent = t.rate ? money(t.sst) : '';
+  $('#sstRow').classList.toggle('is-empty', !t.rate);
+  $('#grandTotal').textContent = money(t.grand);
+  $('#depVal').textContent = t.deposit ? '− ' + money(t.deposit) : '';
+  $('#depRow').classList.toggle('is-empty', !t.deposit);
+  $('#balRow').classList.toggle('hidden-sec', !t.deposit);
+  $('#balVal').textContent = money(t.balance);
+}
+function renderAdj(){
+  $('#discIn').value = doc.adj.discount || '';
+  $('#sstSel').value = doc.adj.sst || '';
+  $('#depIn').value = doc.adj.deposit || '';
+}
 
 /* ============ Photos: pan, zoom, resize and markup (ported from the RENOHAUS builder) ============ */
 const DEFAULT_W = 300, DEFAULT_H = 300;          // on-screen frame size in px
@@ -1620,6 +1760,13 @@ $('#renumBtn').addEventListener('click', async () => {
   if(no !== doc.docNo && !confirm('Change the number from ' + doc.docNo + ' to ' + no + ' (based on the date ' + fmtDateLong(doc.date) + ')?')) return;
   doc.docNo = no; $('#docNo').value = no; scheduleSave();
 });
+$('#discIn').addEventListener('input', e => { doc.adj.discount = e.target.value; updateTotal(); scheduleSave(); });
+$('#sstSel').addEventListener('change', e => { doc.adj.sst = e.target.value; updateTotal(); scheduleSave(); });
+$('#depIn').addEventListener('input', e => { doc.adj.deposit = e.target.value; updateTotal(); scheduleSave(); });
+// An invoice with a deposit entered moves from blank/Pending to "Deposit paid" by itself.
+$('#depIn').addEventListener('change', () => {
+  if(doc.docType === 'invoice' && num0(doc.adj.deposit) > 0 && /^(pending)?$/i.test((doc.status || '').trim())){ doc.status = 'Deposit paid'; scheduleSave(); }
+});
 $('#addItemBtn').addEventListener('click', () => { doc.items.push(newItem('')); renderItems(); updateTotal(); scheduleSave(); const r = $$('.idesc'); r[r.length - 1].focus(); });
 $$('[data-sec] .sec-x').forEach(b => b.addEventListener('click', () => {
   const s = b.closest('[data-sec]').dataset.sec; if(!doc.hidden.includes(s)) doc.hidden.push(s); renderSections(); scheduleSave();
@@ -1646,8 +1793,10 @@ function scheduleSave(){
 }
 async function flushSave(){ if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; await persist(doc); } }
 function summary(d){
+  const t = docTotals(d);
   return { id: d.id, docType: d.docType, docNo: d.docNo, date: d.date, theme: d.theme,
-    client: d.fields.billName || '', total: d.items.reduce((s, it) => s + itemValue(it), 0), updatedAt: d.updatedAt, ref: d.ref || '', status: d.status || '' };
+    client: d.fields.billName || '', total: t.grand, balance: t.deposit ? t.balance : null, updatedAt: d.updatedAt, ref: d.ref || '',
+    status: d.status || '', followUp: d.followUp || '' };
 }
 async function persist(d){
   d.updatedAt = Date.now();
@@ -1664,7 +1813,8 @@ function openDocObj(d){
   if(!doc.hidden) doc.hidden = [];
   doc.items.forEach(it => { it.photos = (it.photos || []).map(normalizePhoto); });
   doc.fields = Object.assign({}, DEFAULT_FIELDS, doc.fields);
-  applyTheme(); renderFields(); renderLogo(); renderMeta(); renderSections(); renderItems(); updateTotal();
+  doc.adj = Object.assign({ discount:'', sst:'', deposit:'' }, doc.adj);
+  applyTheme(); renderFields(); renderLogo(); renderMeta(); renderSections(); renderAdj(); renderItems(); updateTotal();
   document.body.className = 'view-editor';
   setSaveState('Saved');
   document.title = doc.docNo + ' — Cosy Space';
@@ -1674,7 +1824,8 @@ async function openDoc(id){ const d = await store.get(docKey(id)); if(!d){ alert
 async function backToList(){ await flushSave(); doc = null; document.title = 'Cosy Space Documents'; document.body.className = 'view-list'; renderList(); }
 
 let filter = 'all';
-let view = { mode: 'grid', field: 'updatedAt', dir: 'desc' };
+let view = { mode: 'grid', field: 'updatedAt', dir: 'desc', status: 'all' };
+let liveEntries = [];
 let flashId = null;
 (async () => { try{ const p = await prefs(); if(p.view) view = Object.assign(view, p.view); syncViewControls(); renderList(); }catch(e){} })();
 function syncViewControls(){
@@ -1709,7 +1860,7 @@ function statusInput(e){
   const wrap = document.createElement('div');
   wrap.className = 'status-wrap';
   wrap.addEventListener('click', ev => ev.stopPropagation());   // the card underneath opens the document
-  const commit = v => { e.status = v; setDocStatus(e.id, v); };
+  const commit = v => { e.status = v; setDocStatus(e.id, v); renderStatusChips(); if(e._refreshDue) e._refreshDue(); };
   function showSelect(){
     wrap.innerHTML = '';
     const cur = (e.status || '').trim();
@@ -1751,6 +1902,52 @@ function statusInput(e){
   showSelect();
   return wrap;
 }
+// ---- Status filter chips and follow-up dates ----
+const STATUS_FILTERS = [['all','All'], ['Pending','Pending'], ['Deposit paid','Deposit paid'], ['Completed','Completed'],
+  ['__other','Others'], ['__none','No status'], ['__due','Follow-up due']];
+function statusBucket(e){
+  const v = String(e.status || '').trim();
+  if(!v) return '__none';
+  return STATUS_CHOICES.find(c => c.toLowerCase() === v.toLowerCase()) || '__other';
+}
+function isDue(e){ return !!e.followUp && e.followUp <= todayISO() && !/^(completed|paid|rejected|cancelled)$/i.test(String(e.status || '').trim()); }
+function matchesStatus(e){ const f = view.status || 'all'; return f === 'all' ? true : f === '__due' ? isDue(e) : statusBucket(e) === f; }
+function renderStatusChips(){
+  const box = $('#statusChips'); box.innerHTML = '';
+  STATUS_FILTERS.forEach(([key, label]) => {
+    const n = key === 'all' ? liveEntries.length : liveEntries.filter(e => key === '__due' ? isDue(e) : statusBucket(e) === key).length;
+    if(key === '__none' && !n && view.status !== key) return;
+    const b = document.createElement('button');
+    b.className = 'btn small' + (key === '__due' && n ? ' due' : '');
+    b.setAttribute('aria-pressed', String((view.status || 'all') === key));
+    b.textContent = label;
+    const c = document.createElement('span'); c.className = 'n'; c.textContent = n; b.appendChild(c);
+    b.onclick = () => { view.status = key; saveView(); };
+    box.appendChild(b);
+  });
+}
+async function setDocFollowUp(id, value){
+  const d = await store.get(docKey(id)); if(!d) return;
+  d.followUp = value; await store.set(docKey(id), d);
+  const idx = await loadIndex(); const x = idx.find(y => y.id === id); if(x){ x.followUp = value; await saveIndex(idx); }
+}
+function followUpInput(e, onDue){
+  const wrap = document.createElement('label'); wrap.className = 'fu';
+  wrap.addEventListener('click', ev => ev.stopPropagation());
+  const lbl = document.createElement('span');
+  const inp = document.createElement('input'); inp.type = 'date'; inp.value = e.followUp || '';
+  inp.title = 'Follow-up date: on this day the card is flagged, until its status is Completed';
+  inp.setAttribute('aria-label', 'Follow-up date for ' + e.docNo);
+  inp.addEventListener('keydown', ev => ev.stopPropagation());
+  const paint = () => { const due = isDue(e); wrap.classList.toggle('due', due); lbl.textContent = due ? 'Follow up now' : 'Follow up'; onDue(due); };
+  inp.addEventListener('change', async () => {
+    if(inp.value === (e.followUp || '')) return;
+    e.followUp = inp.value; await setDocFollowUp(e.id, inp.value); paint(); renderStatusChips();
+  });
+  wrap._paint = paint;
+  wrap.appendChild(lbl); wrap.appendChild(inp);
+  return wrap;
+}
 function timeAgo(ts){
   if(!ts) return '';
   const m = Math.round((Date.now() - ts) / 60000);
@@ -1778,12 +1975,16 @@ function sortEntries(list){
 }
 async function renderList(){
   const idx = await loadIndex();
+  liveEntries = idx;
+  if(!STATUS_FILTERS.some(f => f[0] === view.status)) view.status = 'all';
+  renderStatusChips();
   const q = $('#search').value.trim().toLowerCase();
-  const list = sortEntries(idx.filter(e => (filter === 'all' || e.docType === filter) &&
+  const list = sortEntries(idx.filter(e => (filter === 'all' || e.docType === filter) && matchesStatus(e) &&
     (!q || (e.client + ' ' + e.docNo + ' ' + (e.ref || '') + ' ' + (e.status || '')).toLowerCase().includes(q))));
   const cards = $('#cards'); cards.innerHTML = '';
   cards.classList.toggle('as-list', view.mode === 'list');
-  $('#empty').hidden = idx.length > 0;
+  $('#empty').hidden = list.length > 0;
+  $('#empty').innerHTML = idx.length ? 'Nothing matches this search or filter. Tap <b>All</b> to see every document.' : 'No documents yet. Start with <b>+ Quotation</b> above.';
   if(view.mode === 'list' && list.length){
     const h = document.createElement('div'); h.className = 'list-head-row';
     h.innerHTML = '<span>Customer</span><span>Number</span><span>Date</span><span>Total</span><span>Updated</span><span>Status</span><span></span>';
@@ -1794,23 +1995,37 @@ async function renderList(){
     const badge = '<span class="badge ' + e.docType + '">' + (KIND_NAME[e.docType] || 'Quotation') + '</span>';
     const client = e.client ? esc(e.client) : '<span style="color:#A79F95">No client yet</span>';
     const total = e.docType === 'proposal' ? '' : money(e.total);
+    const bal = (e.docType === 'invoice' && typeof e.balance === 'number') ? '<span class="bal">Balance ' + money(e.balance) + '</span>' : '';
     const actions = '<div class="actions"><button class="btn small" data-a="dup">Duplicate</button><button class="btn small danger" data-a="del">Delete</button></div>';
     if(view.mode === 'list'){
       c.innerHTML = '<span class="stripe" style="background:' + (THEME_COLOR[e.theme] || '#ccc') + '"></span>' +
         '<div class="lc-client">' + client + '</div>' +
         '<div class="lc-no">' + badge + esc(e.docNo) + '</div>' +
         '<div class="lc-muted">' + esc(fmtDateLong(e.date)) + '</div>' +
-        '<div class="lc-total">' + total + '</div>' +
+        '<div class="lc-total">' + total + bal + '</div>' +
         '<div class="lc-muted">' + esc(timeAgo(e.updatedAt)) + '</div>' +
         '<div class="st"></div>' + actions;
       c.querySelector('.st').appendChild(statusInput(e));
+      let dueEl = null;
+      const fu = followUpInput(e, due => {
+        if(due && !dueEl){ dueEl = document.createElement('span'); dueEl.className = 'due-badge'; dueEl.textContent = 'Follow up'; c.querySelector('.lc-client').appendChild(dueEl); }
+        else if(!due && dueEl){ dueEl.remove(); dueEl = null; }
+      });
+      c.querySelector('.st').appendChild(fu); fu._paint(); e._refreshDue = fu._paint;
     } else {
       c.innerHTML = '<span class="stripe" style="background:' + (THEME_COLOR[e.theme] || '#ccc') + '"></span>' +
         '<div class="top"><span class="no">' + esc(e.docNo) + '</span>' + badge + '</div>' +
         '<div class="client">' + client + '</div>' +
         '<div class="meta"><span>' + esc(fmtDateLong(e.date)) + (e.ref ? ' · from ' + esc(e.ref) : '') + '</span><span class="total">' + total + '</span></div>' +
+        (bal ? '<div class="meta">' + bal + '</div>' : '') +
         '<div class="meta"><span>Updated ' + esc(timeAgo(e.updatedAt)) + '</span></div>' + actions;
       c.querySelector('.actions').prepend(statusInput(e));
+      let dueEl = null;
+      const fu = followUpInput(e, due => {
+        if(due && !dueEl){ dueEl = document.createElement('span'); dueEl.className = 'due-badge'; dueEl.textContent = 'Follow up'; c.querySelector('.client').appendChild(dueEl); }
+        else if(!due && dueEl){ dueEl.remove(); dueEl = null; }
+      });
+      c.querySelector('.actions').before(fu); fu._paint(); e._refreshDue = fu._paint;
     }
     c.addEventListener('click', async ev => {
       const a = ev.target.dataset && ev.target.dataset.a;
@@ -1830,7 +2045,8 @@ async function duplicate(id, asKind){
   const src = await store.get(docKey(id)); if(!src) return;
   const d = cloneClean(src);
   d.id = uid('doc'); d.docType = asKind || src.docType; d.date = todayISO();
-  d.docNo = await nextNo(d.docType); d.createdAt = Date.now(); d.status = ''; d.ref = asKind ? src.docNo : (src.ref || '');
+  d.docNo = await nextNo(d.docType); d.createdAt = Date.now(); d.status = ''; d.followUp = ''; d.ref = asKind ? src.docNo : (src.ref || '');
+  d.adj = Object.assign({}, d.adj || {}, { deposit: '' });
   if(asKind){
     if(/quotation/i.test(d.fields.title)) d.fields.title = KIND_NAME[asKind];
     if(d.fields.intro === DEFAULT_FIELDS.intro) d.fields.intro = INTRO[asKind];
@@ -2310,11 +2526,256 @@ $('#printBtn').onclick = async () => {
 $('#search').addEventListener('input', renderList);
 $$('.filter-btn').forEach(b => b.addEventListener('click', () => { filter = b.dataset.filter; $$('.filter-btn').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderList(); }));
 
+/* ============ Saved items library ============ */
+const LIB_KEY = 'library';
+let libCache = [];
+async function loadLibrary(){ const v = await store.get(LIB_KEY); return Array.isArray(v) ? v : []; }
+function htmlLines(html){
+  const div = document.createElement('div'); div.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li)>/gi, '\n');
+  return div.textContent.split('\n').map(t => t.replace(/ /g, ' ').trim()).filter(Boolean);
+}
+function libEntryFromItem(it){
+  const lines = htmlLines(it.html);
+  return { id: uid('lib'), title: lines[0] || 'Untitled item', preview: lines.slice(1, 4).join(' · '), html: it.html || '',
+    qty: String(it.qty || '1'), price: String(it.price || ''), savedAt: Date.now() };
+}
+function libSig(x){ return (x.title || '') + '|' + String(x.price || '').trim(); }
+function insertLibItem(e){
+  const it = newItem(e.html || ''); it.qty = e.qty || '1'; it.price = e.price || '';
+  const only = doc.items.length === 1 ? doc.items[0] : null;
+  // A brand-new document's untouched sample line is replaced rather than kept.
+  if(only && !only.photos.length && !String(only.price || '').trim() && (only.html === DEFAULT_DESC_HTML || !htmlLines(only.html).length)) doc.items = [it];
+  else doc.items.push(it);
+  renderItems(); updateTotal(); scheduleSave();
+}
+function libRow(title, meta, buttons){
+  const row = document.createElement('div'); row.className = 'lib-row';
+  const txt = document.createElement('div'); txt.className = 'lib-txt';
+  const t = document.createElement('div'); t.className = 'lib-title'; t.textContent = title; txt.appendChild(t);
+  if(meta){ const m = document.createElement('div'); m.className = 'lib-meta'; m.textContent = meta; txt.appendChild(m); }
+  row.appendChild(txt); buttons.forEach(b => row.appendChild(b));
+  return row;
+}
+function libBtn(label, cls, fn){ const b = document.createElement('button'); b.className = 'btn small ' + cls; b.textContent = label; b.onclick = fn; return b; }
+function renderLibrary(){
+  const q = $('#libSearch').value.trim().toLowerCase();
+  const list = $('#libList'); list.innerHTML = '';
+  const shown = libCache.filter(e => !q || ((e.title || '') + ' ' + (e.preview || '') + ' ' + (e.price || '')).toLowerCase().includes(q))
+    .sort((a, b) => String(a.title).localeCompare(String(b.title), undefined, { sensitivity:'base', numeric:true }));
+  if(!shown.length){
+    const d = document.createElement('div'); d.className = 'lib-empty';
+    d.textContent = libCache.length ? 'No saved item matches that search.' : 'Nothing saved yet. Tap "Save" on a line below to keep it for next time.';
+    list.appendChild(d);
+  }
+  shown.forEach(e => {
+    const meta = [e.price ? 'RM ' + e.price : '', e.qty && e.qty !== '1' ? 'Qty ' + e.qty : '', e.preview || ''].filter(Boolean).join(' · ');
+    const ins = libBtn('Insert', 'primary', () => { insertLibItem(e); renderLibrary(); });
+    const del = libBtn('✕', '', async () => {
+      if(!confirm('Remove "' + e.title + '" from saved items?')) return;
+      libCache = libCache.filter(x => x.id !== e.id); await store.set(LIB_KEY, libCache); renderLibrary();
+    });
+    del.title = 'Remove from saved items';
+    list.appendChild(libRow(e.title, meta, [ins, del]));
+  });
+  const from = $('#libFromDoc'); from.innerHTML = '';
+  const sigs = new Set(libCache.map(libSig));
+  const lines = doc.items.filter(it => htmlLines(it.html).length);
+  if(!lines.length){ const d = document.createElement('div'); d.className = 'lib-empty'; d.textContent = 'This document has no lines with text yet.'; from.appendChild(d); }
+  lines.forEach(it => {
+    const entry = libEntryFromItem(it);
+    const done = sigs.has(libSig(entry));
+    const b = libBtn(done ? 'Saved ✓' : 'Save', done ? '' : 'primary', async () => { libCache.push(entry); await store.set(LIB_KEY, libCache); renderLibrary(); });
+    b.disabled = done;
+    from.appendChild(libRow(entry.title, [entry.price ? 'RM ' + entry.price : '', entry.preview].filter(Boolean).join(' · '), [b]));
+  });
+}
+$('#libBtn').onclick = async () => { libCache = await loadLibrary(); $('#libSearch').value = ''; renderLibrary(); $('#libOverlay').classList.add('open'); };
+$('#libClose').onclick = () => $('#libOverlay').classList.remove('open');
+$('#libOverlay').addEventListener('click', e => { if(e.target.id === 'libOverlay') e.target.classList.remove('open'); });
+$('#libSearch').addEventListener('input', renderLibrary);
+
+/* ============ Excel: this document, and a tracker of every document ============ */
+const XLSX_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+async function ensureXlsx(){
+  if(window.XLSX) return true;
+  try{ await loadScriptOnce(XLSX_LIB); }catch(e){ /* reported below */ }
+  if(!window.XLSX){ alert("Couldn't load the Excel library. It needs an internet connection the first time."); return false; }
+  return true;
+}
+function plainOf(html){ return htmlLines(html).join('\n'); }
+async function withBusy(btn, fn){
+  const label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…';
+  try{ await fn(); }catch(err){ console.error(err); alert('Something went wrong making the Excel file.'); }
+  finally{ btn.disabled = false; btn.textContent = label; }
+}
+$('#excelBtn').onclick = () => withBusy($('#excelBtn'), async () => {
+  await flushSave();
+  if(!(await ensureXlsx())) return;
+  const f = doc.fields, t = docTotals(doc), rows = [];
+  [f.coName, f.coReg, f.coAddr, f.coContact].forEach(v => { if(v) rows.push([v]); });
+  rows.push([]);
+  rows.push([KIND_NAME[doc.docType] + ' no.', doc.docNo]);
+  rows.push(['Date', doc.date]);
+  if(doc.ref) rows.push(['Quotation ref.', doc.ref]);
+  rows.push(['Client', f.billName || '']); rows.push(['Address', f.billAddr || '']); rows.push(['Phone', f.billPhone || '']);
+  rows.push([]);
+  const priced = doc.docType !== 'proposal';
+  rows.push(priced ? ['#', 'Description', 'Qty', 'Calc', 'Unit price (RM)', 'Amount (RM)'] : ['#', 'Description']);
+  doc.items.forEach((it, i) => {
+    const amt = parseNum(amountText(it));
+    rows.push(priced ? [i + 1, plainOf(it.html), it.qty, it.qtyCalc || '', isFinite(parseNum(it.price)) ? parseNum(it.price) : it.price, isFinite(amt) ? amt : amountText(it)] : [i + 1, plainOf(it.html)]);
+  });
+  if(priced){
+    rows.push([]);
+    if(t.discount || t.sst) rows.push(['', '', '', '', 'Subtotal', t.subtotal]);
+    if(t.discount) rows.push(['', '', '', '', 'Discount' + (t.discountPct !== null ? ' (' + t.discountPct + '%)' : ''), -t.discount]);
+    if(t.rate) rows.push(['', '', '', '', 'SST ' + t.rate + '%', t.sst]);
+    rows.push(['', '', '', '', doc.docType === 'invoice' ? 'Amount due' : 'Total', t.grand]);
+    if(t.deposit){ rows.push(['', '', '', '', 'Less: deposit received', -t.deposit]); rows.push(['', '', '', '', 'Balance due', t.balance]); }
+  }
+  rows.push([]);
+  [['Payment terms', 'tPayment'], ['Lead time', 'tLead'], ['Notes', 'tNotes'], ['Payment to', 'payName'], ['Bank', 'payBank']].forEach(([k, key]) => { if(f[key]) rows.push([k, f[key]]); });
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch:14 }, { wch:56 }, { wch:8 }, { wch:16 }, { wch:20 }, { wch:14 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, KIND_NAME[doc.docType]);
+  XLSX.writeFile(wb, pdfFileBaseName() + '.xlsx');
+});
+$('#trackerBtn').onclick = () => withBusy($('#trackerBtn'), async () => {
+  if(!(await ensureXlsx())) return;
+  const idx = await loadIndex(); const docs = [];
+  for(const e of idx){ const d = await store.get(docKey(e.id)); if(d) docs.push(d); }
+  docs.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.docNo).localeCompare(String(b.docNo), undefined, { numeric:true }));
+  const rows = [['No', 'Type', 'Number', 'Date', 'Client', 'Address', 'Phone', 'From quotation', 'Total (RM)', 'Deposit (RM)', 'Balance (RM)', 'Status', 'Follow-up date']];
+  docs.forEach((d, i) => {
+    const t = docTotals(d), f = d.fields || {};
+    const priced = d.docType !== 'proposal';
+    rows.push([i + 1, KIND_NAME[d.docType] || 'Quotation', d.docNo, d.date || '', f.billName || '',
+      String(f.billAddr || '').split('\n').map(x => x.trim()).filter(Boolean).join(', '), f.billPhone || '', d.ref || '',
+      priced ? t.grand : '', t.deposit || '', t.deposit ? t.balance : '', d.status || '', d.followUp || '']);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch:5 }, { wch:10 }, { wch:11 }, { wch:11 }, { wch:24 }, { wch:36 }, { wch:14 }, { wch:12 }, { wch:12 }, { wch:12 }, { wch:12 }, { wch:16 }, { wch:13 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tracker');
+  XLSX.writeFile(wb, 'Cosy Space tracker ' + todayISO() + '.xlsx');
+});
+
+/* ============ Import from AI (ported from the RENOHAUS builder) ============ */
+const AI_PROMPT = [
+  'Write the quotation as ONE JSON object and nothing else (no commentary). Use exactly this shape:',
+  '{',
+  '  "type": "quotation",            // or "invoice"',
+  '  "date": "2026-12-01",           // YYYY-MM-DD, optional',
+  '  "client": { "name": "Client name", "address": "Site / billing address", "phone": "012-3456789" },',
+  '  "intro": "Optional line shown above the items",',
+  '  "items": [',
+  '    { "description": "Roof waterproofing\\nTorch-on membrane 4.5kg/m2\\nIncl. labour", "qty": 1, "price": 3500 }',
+  '  ],',
+  '  "discount": "10%",              // optional: an amount (500) or a percentage ("10%")',
+  '  "sst": 8,                       // optional: 6 or 8',
+  '  "payment_terms": "optional", "lead_time": "optional", "notes": "optional"',
+  '}',
+  'Rules: amounts are in Malaysian Ringgit (RM); use \\n for line breaks inside a description; **text** makes bold; qty and price are plain numbers; do not include totals (they are calculated) unless a fixed lump sum is needed, then add "total".'
+].join('\n');
+function aiExtractJson(text){
+  text = String(text || '').trim(); if(!text) return null;
+  const tries = [text];
+  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i); if(fence) tries.unshift(fence[1]);
+  const a = text.indexOf('{'), b = text.lastIndexOf('}'); if(a > -1 && b > a) tries.push(text.slice(a, b + 1));
+  const c = text.indexOf('['), d = text.lastIndexOf(']'); if(c > -1 && d > c) tries.push(text.slice(c, d + 1));
+  for(const t of tries){
+    try{ let v = JSON.parse(t.replace(/[“”]/g, '"')); if(Array.isArray(v)) v = { items: v }; if(v && typeof v === 'object') return v; }catch(e){ /* next */ }
+  }
+  return null;
+}
+function aiStr(v){ return (v === undefined || v === null) ? '' : String(v); }
+function aiHtml(t){ return esc(aiStr(t)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\r?\n/g, '<br>'); }
+function aiBuildDoc(src, theme){
+  const raw = Array.isArray(src.items) ? src.items : (Array.isArray(src.line_items) ? src.line_items : null);
+  if(!raw || !raw.length) return { error: 'No "items" found. The AI needs to include at least one item.' };
+  const kind = /invoice/i.test(aiStr(src.type)) ? 'invoice' : 'quotation';
+  const client = (src.client && typeof src.client === 'object') ? src.client : {};
+  const fields = Object.assign({}, DEFAULT_FIELDS, { title: KIND_NAME[kind] });
+  if(INTRO[kind]) fields.intro = INTRO[kind];
+  const setIf = (k, v) => { v = aiStr(v).trim(); if(v) fields[k] = v; };
+  setIf('billName', client.name || src.client_name || (typeof src.client === 'string' ? src.client : ''));
+  setIf('billAddr', client.address || src.client_address || src.address);
+  setIf('billPhone', client.phone || src.client_phone || src.phone);
+  setIf('intro', src.intro); setIf('tPayment', src.payment_terms); setIf('tLead', src.lead_time); setIf('tNotes', src.notes);
+  const items = raw.map(r => {
+    r = (r && typeof r === 'object') ? r : { description: aiStr(r) };
+    const it = newItem(aiHtml(r.description || r.desc || r.name || ''));
+    it.qty = aiStr(r.qty !== undefined ? r.qty : (r.quantity !== undefined ? r.quantity : '1')).trim() || '1';
+    const p = parseNum(aiStr(r.price !== undefined ? r.price : (r.unit_price !== undefined ? r.unit_price : '')));
+    it.price = isFinite(p) ? plainMoney(p) : '';
+    if(r.total !== undefined && aiStr(r.total).trim() !== ''){
+      const t = parseNum(aiStr(r.total));
+      const calc = isFinite(p) ? (isFinite(parseNum(it.qty)) ? parseNum(it.qty) : 1) * p : NaN;
+      if(isFinite(t) && (!isFinite(calc) || Math.abs(t - calc) > 0.005)){ it.manual = true; it.amount = plainMoney(t); }
+    }
+    return it;
+  });
+  let date = aiStr(src.date).trim(); if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayISO();
+  const sst = String(parseFloat(src.sst) || '');
+  const d = { id: uid('doc'), docType: kind, docNo: '', date, theme: theme || 'terracotta', fields, hidden: [], logo: '', ref: '',
+    items, adj: { discount: aiStr(src.discount).trim(), sst: (sst === '6' || sst === '8') ? sst : '', deposit: '' },
+    status: '', followUp: '', createdAt: Date.now(), updatedAt: Date.now() };
+  return { doc: d, count: items.length };
+}
+function aiKey(text){ let h = 5381; const t = String(text).replace(/\s+/g, ''); for(let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'h' + (h >>> 0).toString(36) + '_' + t.length; }
+function aiRefresh(){
+  const raw = $('#aiText').value, st = $('#aiStatus');
+  $('#aiGo').disabled = true; st.className = 'ai-status';
+  if(!raw.trim()){ st.textContent = ''; return; }
+  const src = aiExtractJson(raw);
+  if(!src){ st.textContent = "Can't find quotation data yet…"; st.classList.add('bad'); return; }
+  const b = aiBuildDoc(src);
+  if(b.error){ st.textContent = b.error; st.classList.add('bad'); return; }
+  st.textContent = '✓ ' + KIND_NAME[b.doc.docType] + ' for "' + (b.doc.fields.billName || 'no name') + '": ' + b.count + ' item(s), total ' + money(docTotals(b.doc).grand);
+  st.classList.add('ok'); $('#aiGo').disabled = false;
+}
+function openAi(prefill){
+  $('#aiText').value = prefill || ''; $('#aiPrompt').textContent = AI_PROMPT;
+  $('#aiOverlay').classList.add('open'); aiRefresh();
+  if(!prefill) setTimeout(() => { try{ $('#aiText').focus(); }catch(e){} }, 50);
+}
+$('#aiImportBtn').onclick = () => openAi('');
+$('#aiCancel').onclick = () => $('#aiOverlay').classList.remove('open');
+$('#aiText').addEventListener('input', aiRefresh);
+$('#aiCopyBtn').onclick = async () => {
+  try{ await navigator.clipboard.writeText(AI_PROMPT); $('#aiCopyBtn').textContent = 'Copied ✓'; }
+  catch(e){ const r = document.createRange(); r.selectNodeContents($('#aiPrompt')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+};
+$('#aiGo').onclick = async () => {
+  const src = aiExtractJson($('#aiText').value); if(!src) return;
+  const p = await prefs();
+  const b = aiBuildDoc(src, p.theme); if(b.error) return;
+  const key = aiKey(JSON.stringify(src));
+  const seen = (await store.get('imports')) || {};
+  if(seen[key] && !confirm('This exact quotation was already imported on ' + new Date(seen[key]).toLocaleString() + '. Import it again as a new copy?')) return;
+  $('#aiGo').disabled = true;
+  try{
+    b.doc.docNo = await nextNo(b.doc.docType, b.doc.date);
+    await persist(b.doc);
+    seen[key] = Date.now(); await store.set('imports', seen);
+    $('#aiOverlay').classList.remove('open');
+    openDocObj(b.doc);
+  }catch(err){ console.error(err); $('#aiStatus').textContent = 'Something went wrong creating the quotation.'; $('#aiStatus').className = 'ai-status bad'; $('#aiGo').disabled = false; }
+};
+// Link form: …/quote-inv/#import=<percent-encoded JSON>  (or #import=b64:<base64url JSON>)
+(function(){
+  const m = (location.hash || '').match(/^#import=(.+)$/); if(!m) return;
+  let v = '';
+  try{ v = m[1]; if(v.indexOf('b64:') === 0){ v = decodeURIComponent(escape(atob(v.slice(4).replace(/-/g, '+').replace(/_/g, '/')))); } else v = decodeURIComponent(v); }catch(e){ v = ''; }
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  openAi(v);
+})();
+
 /* Backup / restore */
 $('#backupBtn').onclick = async () => {
   const idx = await loadIndex(); const docs = {};
   for(const e of idx){ const d = await store.get(docKey(e.id)); if(d) docs[e.id] = d; }
-  const blob = new Blob([JSON.stringify({ app:'cosyspace-builder', version:1, exportedAt:new Date().toISOString(), docs }, null, 1)], { type:'application/json' });
+  const library = await loadLibrary();
+  const blob = new Blob([JSON.stringify({ app:'cosyspace-builder', version:1, exportedAt:new Date().toISOString(), docs, library }, null, 1)], { type:'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cosyspace-backup-' + todayISO() + '.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
@@ -2335,12 +2796,21 @@ $('#restoreInput').addEventListener('change', async e => {
       const i = idx.findIndex(x => x.id === d.id); if(i >= 0){ idx[i] = summary(d); updated++; } else { idx.push(summary(d)); added++; }
     }
     await saveIndex(idx);
+    if(Array.isArray(data.library) && data.library.length){
+      const lib = await loadLibrary(); const have2 = new Set(lib.map(x => x.id));
+      data.library.forEach(x => { if(x && x.id && !have2.has(x.id)) lib.push(x); });
+      await store.set(LIB_KEY, lib);
+    }
     alert('Restore done: ' + added + ' added, ' + updated + ' updated (newer copies kept).');
     renderList();
   }catch(err){ alert('Restore failed: ' + err.message); }
 });
 
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && modalOverlay.classList.contains('open')) closeAnnotator(); });
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(modalOverlay.classList.contains('open')) closeAnnotator();
+  ['#libOverlay', '#aiOverlay'].forEach(id => $(id).classList.remove('open'));
+});
 window.addEventListener('beforeunload', () => { if(saveTimer && doc){ clearTimeout(saveTimer); persist(doc); } });
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && saveTimer) flushSave(); });
 
