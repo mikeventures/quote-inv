@@ -79,13 +79,15 @@ button{ font:inherit; cursor:pointer; }
 .seg button[aria-pressed="true"]{ background:var(--app-ink); color:#fff; }
 .sort-row label{ font-size:13px; color:var(--app-muted); margin-left:6px; }
 .sort-row select{ border:0; border-radius:999px; padding:8px 12px; font:inherit; font-size:13px; font-weight:600; background:var(--app-card); color:var(--app-ink); }
-.status{ border:0; border-radius:999px; padding:5px 12px; font:inherit; font-size:12.5px; font-weight:600; width:9.5em; max-width:100%; text-align:center; background:#F1EDE7; color:#5E574E; }
-.status:focus{ outline:2px solid #E8A04C; }
-.status.s-pending{ background:#FFF3DC; color:#8A5A12; }
-.status.s-follow{ background:#E5EEF9; color:#2B5285; }
-.status.s-won{ background:#E3F2E6; color:#2E6B3B; }
-.status.s-lost{ background:#F8E3DF; color:#9A3B2B; }
-.status.s-paid{ background:#DDF0EC; color:#1F6359; }
+.status{ border:0; border-radius:999px; padding:6px 12px; font:inherit; font-size:12.5px; font-weight:700; width:10.5em; max-width:100%; text-align:center; text-align-last:center; background:#F1EDE7; color:#7A746C; -webkit-appearance:none; appearance:none; cursor:pointer; text-overflow:ellipsis; }
+select.status{ padding-right:22px; background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position:calc(100% - 13px) 52%, calc(100% - 9px) 52%; background-size:4px 4px; background-repeat:no-repeat; }
+input.status{ cursor:text; text-align:left; background:#fff; color:#22201D; box-shadow:inset 0 0 0 2px #E8A04C; }
+.status:focus{ outline:2px solid #E8A04C; outline-offset:1px; }
+.status.s-pending{ background-color:#FFF1D6; color:#8A5A12; }
+.status.s-deposit{ background-color:#E2ECFA; color:#2B5285; }
+.status.s-won{ background-color:#E0F1E4; color:#2E6B3B; }
+.status.s-lost{ background-color:#F8E3DF; color:#9A3B2B; }
+.status.s-other{ background-color:#EEE8F7; color:#5B3F78; }
 /* List view */
 .cards.as-list{ display:flex; flex-direction:column; gap:0; background:var(--app-card); border-radius:18px; overflow:hidden; }
 .list-head-row, .cards.as-list .card{ display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) 0.9fr 1fr 1fr 10em auto; gap:12px; align-items:center; padding:12px 18px; border-radius:0; }
@@ -526,10 +528,6 @@ button{ font:inherit; cursor:pointer; }
     </select>
     <button class="btn small" id="sortDirBtn">↓ Desc</button>
   </div>
-  <datalist id="statusOptions">
-    <option value="Pending"></option><option value="Follow up"></option><option value="Still comparing"></option>
-    <option value="Accepted"></option><option value="Rejected"></option><option value="Deposit paid"></option><option value="Paid"></option>
-  </datalist>
   <div class="cards" id="cards"></div>
   <div class="empty" id="empty" hidden>No documents yet. Start with <b>+ Quotation</b> above.</div>
 </main>
@@ -1691,14 +1689,16 @@ $('#listViewBtn').onclick = () => { view.mode = 'list'; saveView(); };
 $('#sortField').onchange = e => { view.field = e.target.value; view.dir = (view.field === 'client' || view.field === 'status') ? 'asc' : 'desc'; saveView(); };
 $('#sortDirBtn').onclick = () => { view.dir = view.dir === 'desc' ? 'asc' : 'desc'; saveView(); };
 
+// Front-page status: Pending / Deposit paid / Completed, or Others (typed by hand).
+const STATUS_CHOICES = ['Pending', 'Deposit paid', 'Completed'];
 function statusClass(v){
-  const t = String(v || '').toLowerCase();
+  const t = String(v || '').trim().toLowerCase();
   if(!t) return '';
-  if(/paid/.test(t)) return 's-paid';
-  if(/accept|won|complete|confirm/.test(t)) return 's-won';
-  if(/reject|lost|cancel|no response/.test(t)) return 's-lost';
-  if(/follow|compar/.test(t)) return 's-follow';
-  return 's-pending';
+  if(t === 'pending') return 's-pending';
+  if(t === 'deposit paid') return 's-deposit';
+  if(t === 'completed' || t === 'paid') return 's-won';
+  if(/reject|cancel|lost/.test(t)) return 's-lost';
+  return 's-other';
 }
 async function setDocStatus(id, value){
   const d = await store.get(docKey(id)); if(!d) return;
@@ -1706,14 +1706,50 @@ async function setDocStatus(id, value){
   const idx = await loadIndex(); const e = idx.find(x => x.id === id); if(e){ e.status = value; await saveIndex(idx); }
 }
 function statusInput(e){
-  const inp = document.createElement('input');
-  inp.className = 'status ' + statusClass(e.status); inp.value = e.status || ''; inp.placeholder = 'Set status';
-  inp.setAttribute('list', 'statusOptions'); inp.setAttribute('aria-label', 'Status for ' + e.docNo);
-  inp.addEventListener('click', ev => ev.stopPropagation());
-  inp.addEventListener('keydown', ev => { ev.stopPropagation(); if(ev.key === 'Enter') inp.blur(); });
-  inp.addEventListener('input', () => { inp.className = 'status ' + statusClass(inp.value); });
-  inp.addEventListener('change', () => { e.status = inp.value.trim(); setDocStatus(e.id, e.status); });
-  return inp;
+  const wrap = document.createElement('div');
+  wrap.className = 'status-wrap';
+  wrap.addEventListener('click', ev => ev.stopPropagation());   // the card underneath opens the document
+  const commit = v => { e.status = v; setDocStatus(e.id, v); };
+  function showSelect(){
+    wrap.innerHTML = '';
+    const cur = (e.status || '').trim();
+    const sel = document.createElement('select');
+    sel.className = 'status ' + statusClass(cur);
+    sel.setAttribute('aria-label', 'Status for ' + e.docNo);
+    const opts = [['', 'Set status']].concat(STATUS_CHOICES.map(v => [v, v]));
+    if(cur && STATUS_CHOICES.indexOf(cur) < 0) opts.push([cur, cur]);
+    opts.push(['__other', 'Others (type your own)…']);
+    opts.forEach(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; sel.appendChild(o); });
+    sel.value = cur;
+    sel.title = cur || 'Set status';
+    sel.addEventListener('change', () => {
+      if(sel.value === '__other'){ showInput(cur && STATUS_CHOICES.indexOf(cur) < 0 ? cur : ''); return; }
+      commit(sel.value); showSelect();
+    });
+    wrap.appendChild(sel);
+  }
+  function showInput(start){
+    wrap.innerHTML = '';
+    const inp = document.createElement('input');
+    inp.className = 'status'; inp.value = start; inp.placeholder = 'Type a status';
+    inp.setAttribute('aria-label', 'Type a status for ' + e.docNo);
+    let done = false;
+    const finish = save => {
+      if(done) return; done = true;
+      if(save){ const v = inp.value.trim(); if(v !== (e.status || '')) commit(v); }
+      showSelect();
+    };
+    inp.addEventListener('keydown', ev => {
+      ev.stopPropagation();
+      if(ev.key === 'Enter'){ ev.preventDefault(); finish(true); }
+      if(ev.key === 'Escape'){ finish(false); }
+    });
+    inp.addEventListener('blur', () => finish(true));
+    wrap.appendChild(inp);
+    inp.focus();
+  }
+  showSelect();
+  return wrap;
 }
 function timeAgo(ts){
   if(!ts) return '';
